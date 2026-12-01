@@ -1,0 +1,12 @@
+CODEBOOK: files.json
+Files in Resident Recruitment\resources published with the page. Built by build/build_static.py.
+Left out on purpose: the contact list .xlsx (emails), the minutes .docx (superseded by the Google Doc and minutes.json), the 53 MB March 2025 recording .mp4 (over the size limit), two Zoom chat .txt files.
+files: list of
+  title   file name without date prefix or extension
+  date    YYYY-MM-DD or YYYY-MM from the file-name prefix, blank if none
+  group   section on the page (by folder)
+  ext     file type
+  bytes   file size
+  src     path inside Resident Recruitment
+  href    link to the Google Drive folder holding the file (files are not hosted on the page yet)
+shortcuts: list of {name, url} from the .url shortcut files

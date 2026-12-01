@@ -1,0 +1,8 @@
+CODEBOOK: participants.json
+People on the group's member list (Google Sheet 16wn_adivbRv9gr36m-DIo__2om55-wfWbqvIP4P-6rw). Names and organizations only; email addresses are deliberately left out.
+Built by build/build_static.py. One duplicate merged (Michelle Landsverk / Landseverk).
+  name     as listed on the sheet
+  org      organization (lightly cleaned)
+  town     home town of the organization (Claude's assignment; blank for statewide or out-of-state)
+  region   Explore Minnesota travel region id (see regions.json), or a group: Statewide, National, Beyond Minnesota, Researchers, Press, Other
+  place    state for out-of-state participants (Montana, South Dakota, Nebraska)

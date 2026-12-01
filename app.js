@@ -1,0 +1,327 @@
+/* Rural Resident Recruitment site. Data: data/*.json (built in 1.Claude\Resident Recruitment\build) plus
+   live member updates and admin additions from the Google Apps Script in config.js. */
+{
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u || '')) ? String(u) : '';
+const API = (window.RR_CONFIG && window.RR_CONFIG.scriptUrl) || '';
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const fmtDate = d => { const p = String(d).split('-').map(Number); return p.length > 2 ? `${MON[p[1]-1]} ${p[2]}, ${p[0]}` : p.length > 1 ? `${MON[p[1]-1]} ${p[0]}` : String(d); };
+const shortDate = d => { const p = String(d).split('-').map(Number); return p.length > 2 ? `${MON[p[1]-1].slice(0,3)} ${p[2]}, ${p[0]}` : p.length > 1 ? `${MON[p[1]-1].slice(0,3)} ${p[0]}` : String(d); };
+const KIND = {article:'Article',report:'Report',research:'Research',program:'Program',event:'Event',video:'Video',tool:'Tool',organization:'Organization','meeting file':'Group file'};
+const ORDER = ['red_river_valley','north_lakes','iron_range','lake_superior_north_shore','central_lakes','st_croix_river_valley','minneapolis_st_paul_metro','minnesota_river_valley','prairielands','south_lakes','bluff_country'];
+const rank = id => { const i = ORDER.indexOf(id); return i < 0 ? 99 : i; };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+
+let MIN = [], LINKS = [], PICKS = [], PEOPLE = [], GEO = null, FILES = null;
+let LIVE = {updates: [], additions: []};
+let MEET = [];            // every meeting: past (minutes), upcoming (schedule) and any date Ben added
+let FILEMAP = {};         // meeting date -> files shared then
+
+/* clear (X) button on every text box */
+function addClear(input){
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'clear'; b.setAttribute('aria-label', 'Clear'); b.textContent = '×'; b.hidden = !input.value;
+  b.addEventListener('click', () => { input.value = ''; b.hidden = true; input.dispatchEvent(new Event('input')); input.focus(); });
+  input.addEventListener('input', () => { b.hidden = !input.value; });
+  input.parentNode.appendChild(b);
+}
+document.querySelectorAll('.field input, .field textarea').forEach(addClear);
+
+/* panorama */
+(function(){
+  let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const pine = (x, y, h, fill) => { const w = h * .42; let d = ''; for (let i = 0; i < 3; i++) { const top = y - h + i * h * .26, base = top + h * .42, ww = w * (.55 + i * .25); d += `M${x} ${top}L${x+ww/2} ${base}L${x-ww/2} ${base}Z`; } return `<path d="${d}" fill="${fill}"/>`; };
+  let back = '', front = '', g = '';
+  for (let x = 1100; x < 1620; x += 16 + rnd()*10) back += pine(x, 214 + rnd()*8, 70 + rnd()*40, 'var(--pine-far)');
+  for (let x = 1290; x < 1620; x += 20 + rnd()*14) front += pine(x, 300 + rnd()*10, 110 + rnd()*70, rnd() > .5 ? 'var(--pine)' : 'var(--pine-2)');
+  for (let i = 0; i < 70; i++) { const x = rnd()*560, y = 250 + rnd()*70, h = 8 + rnd()*12; g += `<path d="M${x} ${y}q-3 ${-h/2} -5 ${-h} M${x} ${y}q1 ${-h/2} 1 ${-h-2} M${x} ${y}q4 ${-h/2} 7 ${-h+2}"/>`; }
+  $('#pines-back').innerHTML = back; $('#pines-front').innerHTML = front;
+  $('#grass').innerHTML = `<g stroke="var(--prairie-2)" stroke-width="2" fill="none" stroke-linecap="round">${g}</g>`;
+})();
+
+/* schedule: second Tuesday of each month */
+const secondTue = (y, m) => { const d = new Date(y, m, 1); return new Date(y, m, 1 + ((2 - d.getDay() + 7) % 7) + 7, 12, 30); };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const UPCOMING = (() => { const now = new Date(); let y = now.getFullYear(), m = now.getMonth(); const out = [];
+  while (out.length < 6) { const d = secondTue(y, m); if (d >= now) out.push(d); m++; if (m > 11) { m = 0; y++; } } return out; })();
+
+/* ---------- build the meeting list ---------- */
+function buildMeetings(){
+  const by = {};
+  MIN.forEach(m => by[m.date] = {...m, src:'minutes'});
+  UPCOMING.forEach(d => { const k = iso(d); if (!by[k]) by[k] = {date:k, status:'upcoming', title:'Upcoming meeting', src:'schedule'}; });
+  LIVE.additions.forEach(a => { if (a.meeting && !by[a.meeting]) by[a.meeting] = {date:a.meeting, status: a.meeting > today() ? 'upcoming' : 'held', title:'Meeting', src:'added'}; });
+  LIVE.updates.forEach(u => { if (u.meeting && !by[u.meeting]) by[u.meeting] = {date:u.meeting, status: u.meeting > today() ? 'upcoming' : 'held', title:'Meeting', src:'added'}; });
+  MEET = Object.values(by).sort((a, b) => b.date.localeCompare(a.date));
+  /* files: attach to the meeting with the same date, else the same month, else the next meeting within 40 days */
+  FILEMAP = {};
+  if (FILES) FILES.files.forEach(f => { if (!f.date) return; const m = meetingFor(f.date); if (m) (FILEMAP[m] = FILEMAP[m] || []).push(f); });
+}
+function meetingFor(d){
+  if (MEET.some(m => m.date === d)) return d;
+  const month = d.slice(0, 7), same = MEET.filter(m => m.date.slice(0, 7) === month);
+  if (same.length) return same[same.length - 1].date;
+  const t = Date.parse(d.length === 7 ? d + '-01' : d), next = MEET.filter(m => m.date.length > 7 && Date.parse(m.date) >= t && Date.parse(m.date) - t < 40 * 864e5);
+  return next.length ? next[next.length - 1].date : '';
+}
+/* everything known about one meeting, official record plus live additions */
+function fullMeeting(date){
+  const m = MEET.find(x => x.date === date); if (!m) return null;
+  const add = LIVE.additions.filter(a => a.meeting === date), ups = LIVE.updates.filter(u => u.meeting === date);
+  const meta = add.filter(a => a.type === 'meeting').pop();
+  return {
+    ...m,
+    title: meta && meta.title ? meta.title : m.title,
+    summary: [m.summary, meta && meta.text].filter(Boolean).join(' '),
+    updates: [...(m.updates || []), ...add.filter(a => a.type === 'update').map(a => ({who:a.who, org:a.org, text:a.text, link:a.url, added:true})),
+              ...ups.filter(u => u.status === 'minuted').map(u => ({who:u.name, org:[u.org, u.town].filter(Boolean).join(', '), text:u.text, link:u.link, added:true}))],
+    member: ups.filter(u => u.status === 'approved'),
+    discussion: [...(m.discussion || []), ...add.filter(a => a.type === 'note').map(a => [a.title, a.text].filter(Boolean).join(': '))],
+    links: [...(m.links || []), ...add.filter(a => a.type === 'link').map(a => ({url:a.url, title:a.title || a.url, shared_by:a.who, note:a.text}))],
+    files: [...(FILEMAP[date] || []), ...add.filter(a => a.type === 'file').map(a => ({title:a.title || 'File', href:a.url, ext:'link', date}))]
+  };
+}
+
+/* ---------- views and routing ---------- */
+const VIEWS = ['home','meetings','map','links','files','people','share','admin'];
+function route(){
+  const h = decodeURIComponent(location.hash.slice(1)), [v, arg] = h.split('/');
+  const view = VIEWS.includes(v) ? v : 'home';
+  VIEWS.forEach(x => $('#v-' + x).hidden = x !== view);
+  document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
+  document.body.classList.toggle('home', view === 'home');
+  if (view === 'meetings') showMeeting(arg);
+  if (view === 'admin') adminOpen();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+const totop = $('#totop');
+window.addEventListener('scroll', () => { totop.hidden = window.scrollY < 500; }, {passive:true});
+totop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}));
+
+/* ---------- home ---------- */
+function renderHome(){
+  const wd = d => d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
+  $('#next-when').textContent = wd(UPCOMING[0]);
+  $('#sched').innerHTML = UPCOMING.map(d => `<li><div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3).toUpperCase()}</span></div><div><a href="#meetings/${iso(d)}">${esc(d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</a><div class="s">${LIVE.updates.filter(u => u.meeting === iso(d)).length ? LIVE.updates.filter(u => u.meeting === iso(d)).length + ' member updates' : '11:00 am – 12:30 pm'}</div></div></li>`).join('');
+  const ups = [...LIVE.updates].sort((a, b) => String(b.submitted).localeCompare(String(a.submitted))).slice(0, 4);
+  if (ups.length) $('#home-updates').innerHTML = ups.map(u => `<div class="ucard"><div class="m"><b style="color:var(--ink)">${esc(u.name)}</b>${u.org ? ', ' + esc(u.org) : ''}${u.town ? ' · ' + esc(u.town) : ''}${u.meeting ? ` · <a href="#meetings/${esc(u.meeting)}">${esc(shortDate(u.meeting))} meeting</a>` : ''}</div><p>${esc(u.text)}</p></div>`).join('');
+}
+
+/* ---------- meetings ---------- */
+let curMeeting = '';
+function renderMeetingList(){
+  const q = $('#m-q').value.trim().toLowerCase();
+  const list = MEET.filter(m => !q || JSON.stringify(fullMeeting(m.date)).toLowerCase().includes(q));
+  let yr = '', h = '';
+  list.forEach(m => { const y = m.date > today() ? 'Upcoming' : m.date.slice(0, 4);
+    if (y !== yr) { h += `<li class="yr">${y}</li>`; yr = y; }
+    const t = m.status === 'cancelled' ? 'No meeting' : (fullMeeting(m.date).title || 'Meeting notes');
+    h += `<li><a href="#meetings/${esc(m.date)}" class="${m.date === curMeeting ? 'on' : ''}"><span class="dt">${esc(fmtDate(m.date))}</span><span class="ti">${esc(t)}</span></a></li>`; });
+  $('#m-list').innerHTML = h || '<li class="empty" style="padding:12px">No meetings match.</li>';
+  $('#m-count').textContent = `${MIN.length} meetings with minutes, 2020 to now`;
+  $('#m-select').innerHTML = MEET.map(m => `<option value="${esc(m.date)}" ${m.date === curMeeting ? 'selected' : ''}>${esc(fmtDate(m.date))}${m.date > today() ? ' (upcoming)' : ''}</option>`).join('');
+  const on = $('#m-list a.on'); if (on) on.scrollIntoView({block:'nearest'});
+}
+function showMeeting(date){
+  if (!MEET.length) return;
+  if (!date || !MEET.some(m => m.date === date)) date = (MEET.filter(m => m.date <= today())[0] || MEET[0]).date;
+  curMeeting = date; renderMeetingList();
+  const m = fullMeeting(date), i = MEET.findIndex(x => x.date === date);
+  const older = MEET[i + 1], newer = MEET[i - 1];
+  const li = arr => arr && arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const link = (u, t) => { u = safeUrl(u); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : esc(t); };
+  const up = m.date > today();
+  let h = `<div class="mnav">${older ? `<a class="btn ghost small" href="#meetings/${esc(older.date)}">← Earlier: ${esc(shortDate(older.date))}</a>` : '<span></span>'}${newer ? `<a class="btn ghost small" href="#meetings/${esc(newer.date)}">Later: ${esc(shortDate(newer.date))} →</a>` : ''}</div>
+    <h2>${esc(fmtDate(m.date))}</h2><p class="lede" style="margin-bottom:6px"><b>${esc(m.status === 'cancelled' ? 'No meeting' : m.title || '')}</b>${up ? ' · 11:00 am – 12:30 pm Central · <a href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Zoom</a>' : ''}</p>`;
+  if (m.summary) h += `<p>${esc(m.summary)}</p>`;
+  if (m.attendees && m.attendees.length) h += `<p class="att"><b>Attended (${m.attendees.length}):</b> ${esc(m.attendees.join(', '))}</p>`;
+  if (m.updates.length) h += `<h4>Updates</h4><ul>${m.updates.map(u => `<li><span class="who">${esc(u.who)}</span>${u.org ? ` <span class="org">(${esc(u.org)})</span>` : ''}: ${esc(u.text)}${u.link ? ' ' + link(u.link, 'Link') : ''}${u.added ? ' <span class="tag up">added</span>' : ''}</li>`).join('')}</ul>`;
+  if (m.member.length) h += `<h4>Member updates submitted</h4><ul>${m.member.map(u => `<li><span class="who">${esc(u.name)}</span>${u.org ? ` <span class="org">(${esc(u.org)}${u.town ? ', ' + esc(u.town) : ''})</span>` : ''}: ${esc(u.text)}${u.link ? ' ' + link(u.link, 'Link') : ''}</li>`).join('')}</ul>`;
+  if (m.discussion.length) h += `<h4>Discussion</h4>${li(m.discussion)}`;
+  if (m.next_steps && m.next_steps.length) h += `<h4>Next steps and announcements</h4>${li(m.next_steps)}`;
+  if (m.links.length) h += `<h4>Links shared (${m.links.length})</h4><ul>${m.links.map(l => `<li>${link(l.url, l.title)}${l.shared_by ? ` <span class="org">· ${esc(l.shared_by)}</span>` : ''}${l.note ? ` — ${esc(l.note)}` : ''}</li>`).join('')}</ul>`;
+  if (m.files.length) h += `<h4>Files from this meeting (${m.files.length})</h4><ul>${m.files.map(f => `<li>${link(f.href, f.title)} <span class="ext">${esc(f.ext)}</span></li>`).join('')}</ul>`;
+  if (up && !m.member.length && !m.updates.length) h += `<div class="panel" style="margin-top:14px"><p style="margin:0">Have news for this meeting? <a href="#share">Share your update</a> and it will be added here.</p></div>`;
+  if (!up && !m.summary && !m.updates.length && !m.links.length && !m.files.length) h += '<p class="empty">No notes were recorded for this meeting.</p>';
+  $('#m-detail').innerHTML = h;
+}
+$('#m-q').addEventListener('input', renderMeetingList);
+$('#m-select').addEventListener('change', e => { location.hash = 'meetings/' + e.target.value; });
+
+/* ---------- map ---------- */
+let regionFilter = '';
+function drawMap(){
+  if (!GEO) return;
+  const svg = $('#map'); svg.setAttribute('viewBox', GEO.viewBox);
+  const dim = id => regionFilter && regionFilter !== id ? 'dim' : '';
+  let h = GEO.regions.map(r => `<path d="${esc(r.d)}" fill="${esc(r.color)}" data-r="${esc(r.id)}" class="${dim(r.id)}"><title>${esc(r.name)}</title></path>`).join('');
+  const byTown = {}; PEOPLE.forEach(p => { if (p.town && GEO.towns[p.town]) (byTown[p.town] = byTown[p.town] || []).push(p); });
+  h += Object.entries(byTown).map(([t, ps]) => { const c = GEO.towns[t], r = 4.5 + 2.2 * Math.sqrt(ps.length);
+    return `<g class="${dim(c.r)}"><circle class="pin" cx="${c.x}" cy="${c.y}" r="${r}"><title>${esc(t)}: ${esc(ps.map(p => p.name).join(', '))}</title></circle>${ps.length > 1 ? `<text class="cnt" x="${c.x}" y="${c.y + 3}" text-anchor="middle">${ps.length}</text>` : ''}</g>`; }).join('');
+  svg.innerHTML = h;
+  svg.querySelectorAll('path[data-r]').forEach(p => p.addEventListener('click', () => setRegion(p.dataset.r)));
+  $('#regions').innerHTML = [...GEO.regions].sort((a, b) => rank(a.id) - rank(b.id)).map(r => { const n = PEOPLE.filter(p => p.region === r.id).length, u = safeUrl(r.url);
+    return `<div class="reg ${regionFilter === r.id ? 'on' : ''}" data-r="${esc(r.id)}" role="button" tabindex="0"><i style="background:${esc(r.color)}"></i><div><b>${esc(r.name)}</b><span>${esc(r.tagline)}</span><em>${n ? n + ' participant' + (n === 1 ? '' : 's') : 'No members yet'}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">Guide</a>` : ''}</em></div></div>`; }).join('');
+  $('#regions').querySelectorAll('.reg').forEach(b => { const go = e => { if (e.target.closest('a')) return; setRegion(b.dataset.r); };
+    b.addEventListener('click', go); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
+  const rp = $('#regpeople'), reg = GEO.regions.find(r => r.id === regionFilter);
+  rp.hidden = !reg;
+  if (reg) { const ps = PEOPLE.filter(p => p.region === reg.id);
+    rp.innerHTML = `<h3>${esc(reg.name)}</h3>${ps.length ? `<ul>${ps.map(p => `<li><b>${esc(p.name)}</b>, ${esc(p.org)}${p.town ? ' (' + esc(p.town) + ')' : ''}</li>`).join('')}</ul>` : '<p class="empty">No members from this region yet.</p>'}`; }
+}
+function setRegion(r){ regionFilter = regionFilter === r ? '' : r; drawMap(); }
+
+/* ---------- links (paged, no endless scroll) ---------- */
+let lSrc = '', lPage = 0; const PER = 24;
+const allLinks = () => [...PICKS.map(p => ({...p, src:'pick'})), ...LINKS.map(l => ({...l, src:'meeting'})),
+  ...LIVE.additions.filter(a => a.type === 'link').map(a => ({url:a.url, title:a.title, note:a.text, shared_by:a.who, date:a.meeting, kind:'article', src:'meeting'}))];
+function renderLinks(){
+  const q = $('#l-q').value.trim().toLowerCase(), k = $('#l-kind').value, all = allLinks();
+  const list = all.filter(l => (!lSrc || l.src === lSrc) && (!k || l.kind === k) && (!q || [l.title, l.note, l.source, l.shared_by, l.url].join(' ').toLowerCase().includes(q)));
+  const pages = Math.max(1, Math.ceil(list.length / PER)); lPage = Math.min(lPage, pages - 1);
+  $('#l-count').textContent = `${list.length} of ${all.length}`;
+  $('#l-list').innerHTML = list.slice(lPage * PER, lPage * PER + PER).map(l => {
+    const u = safeUrl(l.url), t = esc(l.title || l.url);
+    const meta = l.src === 'pick' ? `<span class="tag pick">Ben's pick</span>${esc(l.source || '')}`
+      : `<span class="tag">${esc(KIND[l.kind] || 'Link')}</span>${l.shared_by ? esc(l.shared_by) + ' · ' : ''}<a href="#meetings/${esc(l.date)}">${esc(shortDate(l.date))} meeting</a>`;
+    return `<li class="lk">${u ? `<a class="t" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="t">${t}</span>`}<div class="m">${meta}</div>${l.note ? `<p class="n">${esc(l.note)}</p>` : ''}</li>`; }).join('') || '<li class="empty">No links match.</li>';
+  $('#l-pager').innerHTML = pages > 1 ? `<button class="btn ghost small" ${lPage ? '' : 'disabled'} data-p="${lPage - 1}">← Previous</button><span class="count">Page ${lPage + 1} of ${pages}</span><button class="btn ghost small" ${lPage < pages - 1 ? '' : 'disabled'} data-p="${lPage + 1}">Next →</button>` : '';
+  $('#l-pager').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { lPage = +b.dataset.p; renderLinks(); window.scrollTo(0, 0); }));
+}
+function setupLinkFilters(){
+  $('#l-src').innerHTML = [['','All'],['pick',"Ben's picks"],['meeting','From meetings']].map(([v, t]) => `<button type="button" class="chip ${v === lSrc ? 'on' : ''}" data-v="${v}">${t}</button>`).join('');
+  $('#l-src').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { lSrc = b.dataset.v; lPage = 0; setupLinkFilters(); renderLinks(); }));
+  const kinds = [...new Set(allLinks().map(l => l.kind).filter(Boolean))].sort(), cur = $('#l-kind').value;
+  $('#l-kind').innerHTML = '<option value="">All types</option>' + kinds.map(k => `<option value="${esc(k)}" ${k === cur ? 'selected' : ''}>${esc(KIND[k] || k)}</option>`).join('');
+}
+$('#l-q').addEventListener('input', () => { lPage = 0; renderLinks(); });
+$('#l-kind').addEventListener('change', () => { lPage = 0; renderLinks(); });
+
+/* ---------- files ---------- */
+let fGroup = '';
+function renderFiles(){
+  if (!FILES) return;
+  const fmt = b => b > 1e6 ? (b / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB';
+  const groups = [...new Set(FILES.files.map(f => f.group))].sort((a, b) => (a === 'Shared at meetings' ? -1 : b === 'Shared at meetings' ? 1 : a.localeCompare(b)));
+  if (!fGroup) fGroup = groups[0];
+  $('#f-groups').innerHTML = groups.map(g => `<button type="button" class="chip ${g === fGroup ? 'on' : ''}" data-g="${esc(g)}">${esc(g)} (${FILES.files.filter(f => f.group === g).length})</button>`).join('');
+  $('#f-groups').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { fGroup = b.dataset.g; renderFiles(); }));
+  const rows = FILES.files.filter(f => f.group === fGroup).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const mfor = f => { for (const [d, fs] of Object.entries(FILEMAP)) if (fs.includes(f)) return d; return ''; };
+  $('#f-list').innerHTML = `<div class="scroll"><table class="ftable"><tbody>${rows.map(f => { const m = mfor(f);
+    return `<tr><td class="n">${m ? `<a href="#meetings/${esc(m)}">${esc(shortDate(m))}</a>` : esc(f.date ? shortDate(f.date) : '')}</td><td><a href="${esc(safeUrl(f.href))}" target="_blank" rel="noopener">${esc(f.title)}</a></td><td class="n"><span class="ext">${esc(f.ext)}</span></td><td class="n">${fmt(f.bytes)}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+
+/* ---------- people ---------- */
+function renderPeople(){
+  const q = $('#p-q').value.trim().toLowerCase();
+  const list = PEOPLE.filter(p => !q || [p.name, p.org, p.town, p.place].join(' ').toLowerCase().includes(q));
+  $('#p-count').textContent = `${list.length} of ${PEOPLE.length} people`;
+  const col = {}; (GEO ? GEO.regions : []).forEach(r => col[r.id] = r.color);
+  const groups = [...(GEO ? [...GEO.regions].sort((a, b) => rank(a.id) - rank(b.id)).map(r => [r.id, r.name]) : []), ['Statewide','Statewide'], ['National','National'], ['Beyond Minnesota','Beyond Minnesota'], ['Researchers','Researchers'], ['Press','Press'], ['Other','Other']];
+  $('#p-list').innerHTML = groups.map(([id, name]) => { const ps = list.filter(p => p.region === id); if (!ps.length) return '';
+    return `<div class="pg"><h3>${col[id] ? `<i style="background:${esc(col[id])}"></i>` : ''}${esc(name)}</h3><ul>${ps.map(p => `<li><b>${esc(p.name)}</b>${p.org ? `<br><span>${esc(p.org)}${p.town ? ', ' + esc(p.town) : p.place ? ', ' + esc(p.place) : ''}</span>` : ''}</li>`).join('')}</ul></div>`; }).join('') || '<p class="empty">No one matches.</p>';
+}
+$('#p-q').addEventListener('input', renderPeople);
+
+/* ---------- share an update ---------- */
+function setupShare(){
+  $('#share-off').hidden = !!API; $('#share-form').hidden = !API;
+  const past = MEET.filter(m => m.date <= today() && m.date.length > 7).slice(0, 3);
+  $('#s-meeting').innerHTML = UPCOMING.map((d, i) => `<option value="${iso(d)}">${esc(fmtDate(iso(d)))}${i === 0 ? ' (next meeting)' : ''}</option>`).join('') + past.map(m => `<option value="${esc(m.date)}">${esc(fmtDate(m.date))} (past)</option>`).join('');
+}
+$('#share-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim(), msg = $('#s-msg'); msg.className = 'msg';
+  if (!v('#s-name')) { msg.textContent = 'Please add your name.'; return; }
+  if (v('#s-text').length < 10) { msg.textContent = 'Please write a sentence or two about your update.'; return; }
+  if (v('#s-link') && !/^https?:\/\/\S+\.\S+/i.test(v('#s-link'))) { msg.textContent = 'Links need to start with https://'; return; }
+  $('#s-go').disabled = true; msg.textContent = 'Sending…';
+  try {
+    const r = await fetch(API, {method:'POST', body:JSON.stringify({action:'submit', name:v('#s-name'), org:v('#s-org'), town:v('#s-town'), meeting:$('#s-meeting').value, text:v('#s-text'), link:v('#s-link'), email:v('#s-email'), website:$('#s-website').value})}).then(r => r.json());
+    if (!r.ok) throw new Error(r.error);
+    $('#share-form').reset(); document.querySelectorAll('#share-form .clear').forEach(b => b.hidden = true); setupShare();
+    msg.className = 'msg ok'; msg.textContent = 'Thank you! Ben will review your update and add it to the meeting record.';
+  } catch (err) { msg.textContent = 'That did not go through. Please try again, or email your update to benw@umn.edu.'; }
+  $('#s-go').disabled = false;
+});
+
+/* ---------- hidden admin panel (#admin) ---------- */
+let AKEY = '', ADATA = null, aTab = 'pending';
+try { AKEY = sessionStorage.getItem('rr-admin') || ''; } catch (e) {}
+const amsg = t => { $('#a-msg').textContent = t || ''; };
+async function adminLoad(){
+  if (!API) { $('#a-login-msg').textContent = 'The Google Apps Script address is not set yet (site/config.js).'; return; }
+  try { const r = await fetch(`${API}?action=admin&key=${encodeURIComponent(AKEY)}`).then(r => r.json());
+    if (!r.ok) throw new Error(r.error);
+    ADATA = r; $('#a-login').hidden = true; $('#a-main').hidden = false; adminRender();
+  } catch (e) { AKEY = ''; try { sessionStorage.removeItem('rr-admin'); } catch (x) {} $('#a-login').hidden = false; $('#a-main').hidden = true; $('#a-login-msg').textContent = 'That key did not work.'; }
+}
+function adminOpen(){ if (AKEY && !ADATA) adminLoad(); else if (ADATA) adminRender(); }
+async function apost(body){
+  amsg('Saving…');
+  try { const r = await fetch(API, {method:'POST', body:JSON.stringify({...body, key:AKEY})}).then(r => r.json()); if (!r.ok) throw new Error(r.error);
+    amsg('Saved.'); await adminLoad(); await loadLive(); } catch (e) { amsg('Could not save: ' + (e.message || 'error')); }
+}
+function meetingOptions(sel){ return MEET.map(m => `<option value="${esc(m.date)}" ${m.date === sel ? 'selected' : ''}>${esc(fmtDate(m.date))}${m.date > today() ? ' (upcoming)' : ''}</option>`).join(''); }
+function adminRender(){
+  if (!ADATA) return;
+  const ups = ADATA.updates || [], by = s => ups.filter(u => (u.status || 'pending') === s);
+  const tabs = [['pending', `Pending (${by('pending').length})`], ['approved', `Approved (${by('approved').length})`], ['minuted', `In minutes (${by('minuted').length})`], ['add', 'Add to a meeting'], ['added', `Added items (${(ADATA.additions || []).length})`], ['rejected', `Rejected (${by('rejected').length})`]];
+  $('#a-tabs').innerHTML = tabs.map(([k, t]) => `<button type="button" class="chip ${k === aTab ? 'on' : ''}" data-k="${k}">${esc(t)}</button>`).join('');
+  $('#a-tabs').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { aTab = b.dataset.k; adminRender(); }));
+  const body = $('#a-body');
+  if (['pending','approved','minuted','rejected'].includes(aTab)) {
+    const list = by(aTab);
+    body.innerHTML = list.length ? list.map(u => `<div class="acard" data-id="${esc(u.id)}">
+      <div><b>${esc(u.name)}</b>${u.org ? ', ' + esc(u.org) : ''}${u.town ? ' · ' + esc(u.town) : ''} <span class="count">· sent ${esc(String(u.submitted).slice(0, 10))}${u.email ? ' · ' + esc(u.email) : ''}</span></div>
+      <textarea aria-label="Update text">${esc(u.text)}</textarea>${u.link ? `<div class="count">Link: ${esc(u.link)}</div>` : ''}
+      <div class="row"><label class="count">Meeting <select class="a-meet">${meetingOptions(u.meeting)}</select></label>
+        ${aTab !== 'approved' ? '<button class="btn small" data-s="approved">Approve</button>' : ''}
+        ${aTab !== 'minuted' ? '<button class="btn small maroon" data-s="minuted">Add to minutes</button>' : ''}
+        <button class="btn ghost small" data-act="save">Save edits</button>
+        ${aTab !== 'rejected' ? '<button class="btn ghost small" data-s="rejected">Reject</button>' : '<button class="btn ghost small" data-s="pending">Back to pending</button>'}
+      </div></div>`).join('') : '<p class="empty">Nothing here.</p>';
+    body.querySelectorAll('.acard').forEach(c => {
+      const id = c.dataset.id, meet = () => c.querySelector('.a-meet').value;
+      c.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', async () => { await apost({action:'edit', id, text:c.querySelector('textarea').value, meeting:meet()}); await apost({action:'status', id, status:b.dataset.s, meeting:meet()}); }));
+      c.querySelector('[data-act=save]').addEventListener('click', () => apost({action:'edit', id, text:c.querySelector('textarea').value, meeting:meet()}));
+    });
+  } else if (aTab === 'add') {
+    body.innerHTML = `<form class="form" id="a-add" novalidate>
+      <div><label for="a-meet">Meeting date</label><select id="a-meet">${meetingOptions(curMeeting || (MEET.find(m => m.date <= today()) || {}).date)}<option value="new">Another date…</option></select></div>
+      <div><label for="a-new">Other date (YYYY-MM-DD)</label><div class="field"><input id="a-new" type="text" placeholder="2027-01-12" maxlength="10"></div></div>
+      <div><label for="a-type">What are you adding?</label><select id="a-type"><option value="update">Member update</option><option value="link">Link or article</option><option value="file">File (link to Drive or web)</option><option value="note">Discussion note</option><option value="meeting">Meeting title and summary</option></select></div>
+      <div><label for="a-title">Title</label><div class="field"><input id="a-title" type="text" maxlength="200"></div></div>
+      <div><label for="a-who">Who</label><div class="field"><input id="a-who" type="text" maxlength="80"></div></div>
+      <div><label for="a-org">Organization</label><div class="field"><input id="a-org" type="text" maxlength="120"></div></div>
+      <div class="wide"><label for="a-url">Web address</label><div class="field"><input id="a-url" type="url" placeholder="https://"></div></div>
+      <div class="wide"><label for="a-text">Text</label><div class="field"><textarea id="a-text" maxlength="4000"></textarea></div></div>
+      <div class="wide"><button class="btn maroon" type="submit">Add to the meeting record</button></div></form>`;
+    body.querySelectorAll('.field input, .field textarea').forEach(addClear);
+    $('#a-add').addEventListener('submit', e => { e.preventDefault();
+      const meeting = $('#a-meet').value === 'new' ? $('#a-new').value.trim() : $('#a-meet').value;
+      if (!/^\d{4}-\d{2}(-\d{2})?$/.test(meeting)) { amsg('Pick a meeting or type a date like 2027-01-12.'); return; }
+      apost({action:'add', meeting, type:$('#a-type').value, title:$('#a-title').value, url:$('#a-url').value, who:$('#a-who').value, org:$('#a-org').value, text:$('#a-text').value}); });
+  } else if (aTab === 'added') {
+    const adds = [...(ADATA.additions || [])].sort((a, b) => String(b.meeting).localeCompare(String(a.meeting)));
+    body.innerHTML = adds.length ? adds.map(a => `<div class="acard"><span class="tag">${esc(a.type)}</span><a href="#meetings/${esc(a.meeting)}">${esc(fmtDate(a.meeting))}</a> · <b>${esc(a.title || a.who || '')}</b> ${esc(a.text || '')} ${a.url ? esc(a.url) : ''}<div class="row"><button class="btn ghost small" data-id="${esc(a.id)}">Remove</button></div></div>`).join('') : '<p class="empty">Nothing added yet.</p>';
+    body.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => apost({action:'remove', id:b.dataset.id})));
+  }
+}
+$('#a-login-form').addEventListener('submit', e => { e.preventDefault(); AKEY = $('#a-key').value.trim(); try { sessionStorage.setItem('rr-admin', AKEY); } catch (x) {} adminLoad(); });
+$('#a-refresh').addEventListener('click', () => { adminLoad(); loadLive(); });
+$('#a-lock').addEventListener('click', () => { AKEY = ''; ADATA = null; try { sessionStorage.removeItem('rr-admin'); } catch (x) {} $('#a-key').value = ''; $('#a-main').hidden = true; $('#a-login').hidden = false; });
+
+/* ---------- load ---------- */
+function renderAll(){ buildMeetings(); renderHome(); setupLinkFilters(); renderLinks(); renderFiles(); renderPeople(); drawMap(); setupShare(); route(); }
+async function loadLive(){
+  if (!API) return;
+  try { const r = await fetch(`${API}?action=public`).then(r => r.json()); if (r.ok) { LIVE = {updates:r.updates || [], additions:r.additions || []}; renderAll(); } } catch (e) {}
+}
+const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+Promise.all(['minutes','links','picks','participants','regions','files'].map(n => get(`data/${n}.json`)))
+  .then(([mi, li, pk, pe, geo, fi]) => { MIN = mi; LINKS = li; PICKS = pk; PEOPLE = pe; GEO = geo; FILES = fi; renderAll(); loadLive(); })
+  .catch(() => { $('#m-detail').innerHTML = '<p class="empty">The page data could not be loaded. Please reload.</p>'; route(); });
+}

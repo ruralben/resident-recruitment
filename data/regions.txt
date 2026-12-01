@@ -1,0 +1,11 @@
+CODEBOOK: regions.json
+Explore Minnesota's 11 travel regions as drawn on the region map on exploreminnesota.com (homepage carousel; same regions and taglines on /destinations), read Dec 1, 2026.
+Built by build/build_static.py from build/tour_regions.json.
+  viewBox   SVG coordinate space of Explore Minnesota's map (0 0 490 621)
+  source    where the shapes and text come from
+  regions   list of {id, name, tagline (Explore Minnesota's wording), url (its "Read Our Guide" page), color (chosen for this page), d (SVG path from Explore Minnesota's map)}
+            Iron Range is drawn on top of North Lakes. Ids follow the site's, except bluff_county is renamed bluff_country.
+  towns     {town: {x, y, r}}: home towns of members' organizations placed on the map.
+            x, y = linear fit of latitude/longitude to the map (x = 3.8 + (lon+97.24)/7.75*479; y = 3.4 + (49.384-lat)/5.8845*614.1);
+            r = travel region that holds the point (tested against the map shapes in a browser).
+Replaces the June 2026 Industry Relations four-region version (v1.0).

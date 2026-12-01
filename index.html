@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Rural Resident Recruitment</title>
+<meta name="description" content="Monthly peer group for people who recruit and welcome new residents to rural Minnesota.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* Light lives on :root; dark only on :root[data-theme="dark"] (1.Claude\_standard-wrapper.html). No prefers-color-scheme. */
+:root{
+  --bg:#fbfaf6; --surface:#ffffff; --ink:#1b2420; --ink-2:#4a5650; --ink-3:#77827c;
+  --line:#e4e1d7; --line-2:#cdc8ba; --accent:#7a0019; --accent-ink:#5b0013; --gold:#ffcc33;
+  --sky-top:#bfe0ec; --sky-bot:#eef5ee; --sun:#ffcc33; --far:#a9c7bf; --prairie:#e2b552; --prairie-2:#c99434;
+  --bluff:#c07a4a; --bluff-2:#94532f; --lake:#3f86a6; --pine:#24543d; --pine-2:#173a2a; --pine-far:#5d8a72;
+  --ground:#6f8f4e; --chip:#f1eee4; --ok:#2f7a3f; --warn:#9a5b00;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --surface:#18201d; --ink:#edf1ec; --ink-2:#b0bbb4; --ink-3:#7f8a84;
+  --line:#2a3531; --line-2:#3b4843; --accent:#f2a7b2; --accent-ink:#ffd0d6; --gold:#ffcc33;
+  --sky-top:#0d1a2b; --sky-bot:#23344a; --sun:#f3ead0; --far:#2d4450; --prairie:#8a6f33; --prairie-2:#6c5426;
+  --bluff:#7a4a2f; --bluff-2:#5a3520; --lake:#2a5a73; --pine:#183a2a; --pine-2:#0f261b; --pine-far:#2c4b3c;
+  --ground:#2f4026; --chip:#222b28; --ok:#7fd08f; --warn:#f0b35a;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);margin:0;font:16px/1.55 "Source Sans 3",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+a{color:var(--accent)} a:hover{color:var(--accent-ink)}
+[hidden]{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h2{font:400 clamp(26px,3vw,34px)/1.1 "Alfa Slab One",Georgia,serif;margin:0 0 6px}
+h3{font-size:19px;margin:0 0 6px}
+.lede{color:var(--ink-2);margin:0 0 16px;max-width:70ch}
+.note{font-size:14px;color:var(--ink-3);margin:10px 0 0}
+
+/* header (title, byline, toggle) + hero */
+.hero{background:linear-gradient(180deg,var(--sky-top),var(--sky-bot));padding-top:calc(env(safe-area-inset-top,0px) + 16px)}
+.page-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding-bottom:12px}
+.page-head h1{font:400 clamp(30px,4.6vw,52px)/1.02 "Alfa Slab One",Georgia,serif;margin:0;color:var(--accent)}
+.page-head h1 a{color:inherit;text-decoration:none}
+.byline{margin:6px 0 0;color:var(--ink-2);font-size:15px}
+.theme-toggle{flex:none;display:inline-grid;place-items:center;width:40px;height:40px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);cursor:pointer;padding:0;line-height:1;transition:border-color .15s ease,color .15s ease}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+.theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme-toggle .glyph{font-size:17px;line-height:1}
+.pano{display:block;width:100%;height:clamp(90px,11vw,170px)}
+body:not(.home) .pano{height:46px}
+@media (prefers-reduced-motion:no-preference){.canoe{animation:paddle 38s linear infinite}}
+@keyframes paddle{from{transform:translateX(0)}to{transform:translateX(330px)}}
+
+/* tab bar */
+.nav{position:sticky;top:0;z-index:20;background:var(--ground);box-shadow:0 1px 0 rgba(0,0,0,.15)}
+.nav .wrap{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.nav a{color:#f3f6ec;text-decoration:none;font-weight:600;padding:12px 12px 9px;white-space:nowrap;border-bottom:3px solid transparent}
+.nav a:hover{color:#fff;border-bottom-color:rgba(255,204,51,.5)}
+.nav a.on{color:#fff;border-bottom-color:var(--gold)}
+.nav a.cta{margin-left:auto;background:var(--gold);color:#2b1d00;border-radius:999px;padding:6px 14px;border:0}
+main{padding-block:26px 60px}
+.view{animation:fade .18s ease}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+
+/* shared bits */
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--gold);color:#2b1d00;font:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer}
+.btn:hover{filter:brightness(1.05);color:#2b1d00}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line-2);font-weight:600}
+.btn.small{min-height:36px;padding:0 12px;font-size:15px}
+.btn.maroon{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .btn.maroon{color:#2a0008}
+.btn:disabled{opacity:.5;cursor:default}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.5vw,32px)}
+.grid3{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,4fr);gap:clamp(16px,2.5vw,28px)}
+@media (max-width:980px){.grid3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media (max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.field{position:relative;display:flex;align-items:center;flex:1 1 240px;max-width:440px}
+.field input,.field textarea,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line-2);border-radius:10px;padding:10px 40px 10px 12px;min-height:44px}
+.field textarea{min-height:110px;resize:vertical}
+select{padding-right:12px;width:auto;max-width:100%}
+.field input:focus,.field textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.clear{position:absolute;right:6px;top:6px;width:32px;height:32px;border:0;border-radius:999px;background:transparent;color:var(--ink-3);font-size:20px;line-height:1;cursor:pointer}
+.clear:hover{background:var(--chip);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink-2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] .chip.on{color:#2a0008}
+.count{color:var(--ink-3);font-size:14px}
+.empty{color:var(--ink-3);padding:14px 0}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 8px;border-radius:999px;background:var(--chip);color:var(--ink-2);margin-right:6px;white-space:nowrap}
+.tag.pick{background:var(--gold);color:#2b1d00}
+.tag.mem{background:var(--lake);color:#fff}
+.tag.up{background:var(--ok);color:#fff}
+.tag.pend{background:var(--warn);color:#fff}
+
+/* home */
+.sign{background:var(--pine-2);color:#f5f1e3;border-radius:10px;padding:16px 18px 18px;border:3px solid #6b4a2b;box-shadow:0 4px 0 #3f2a17}
+.sign .k{font-size:14px;color:#e9dcb0;margin:0}
+.sign .when{font:400 26px/1.15 "Alfa Slab One",Georgia,serif;margin:4px 0 2px;color:#fff}
+.sign .time{margin:0 0 12px;color:#e9e4d2}
+.sign .small{font-size:14px;color:#d8d2bd;margin:10px 0 0}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.sched li:first-child{border-top:0}
+.sched .d{text-align:center;line-height:1}
+.sched .d b{display:block;font:400 24px/1 "Alfa Slab One",Georgia,serif;color:var(--accent)}
+.sched .d span{font-size:12px;font-weight:700;color:var(--ink-2)}
+.sched a{font-weight:600;text-decoration:none;color:var(--ink)} .sched a:hover{color:var(--accent);text-decoration:underline}
+.sched .s{color:var(--ink-3);font-size:14px}
+.qlinks{display:grid;gap:2px;margin:6px 0 0;padding:0;list-style:none}
+.qlinks a{display:block;padding:6px 0 0;font-weight:600}
+.qlinks span{display:block;color:var(--ink-3);font-size:14px}
+.ucards{display:grid;gap:10px}
+.ucard{border-left:4px solid var(--gold);background:var(--surface);border-radius:0 10px 10px 0;padding:10px 14px}
+.ucard p{margin:4px 0 0}
+.ucard .m{font-size:14px;color:var(--ink-3)}
+
+/* meetings: list + one meeting at a time */
+.mlayout{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(16px,2.5vw,32px);align-items:start}
+.mside{position:sticky;top:60px}
+.mlist{list-style:none;margin:0;padding:0;max-height:calc(100vh - 230px);overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.mlist li a{display:grid;grid-template-columns:minmax(0,1fr);padding:9px 12px;border-top:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.mlist li:first-child a{border-top:0}
+.mlist li a:hover{background:var(--chip)}
+.mlist li a.on{background:var(--accent);color:#fff}
+:root[data-theme="dark"] .mlist li a.on{color:#2a0008}
+.mlist .dt{font-weight:700;font-size:15px}
+.mlist .ti{font-size:14px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlist .yr{position:sticky;top:0;background:var(--chip);color:var(--ink-2);font-size:13px;font-weight:700;padding:4px 12px;z-index:1}
+.mdetail h2{margin-bottom:2px}
+.mnav{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.mdetail h4{margin:18px 0 6px;font-size:16px;color:var(--ink-2);border-bottom:1px solid var(--line);padding-bottom:4px}
+.mdetail ul{margin:0;padding-left:20px} .mdetail li{margin:0 0 7px}
+.who{font-weight:700} .org{color:var(--ink-3)}
+.att{color:var(--ink-2);font-size:15px}
+.msel{display:none;margin:0 0 12px}
+@media (max-width:820px){.mlayout{grid-template-columns:minmax(0,1fr)}.mside{display:none}.msel{display:flex}}
+
+/* map */
+.mapgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media (max-width:760px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+#map{width:100%;height:auto;display:block;max-height:calc(100vh - 170px)}
+#map path{stroke:var(--bg);stroke-width:2;stroke-linejoin:round;cursor:pointer;transition:opacity .2s}
+#map path:hover{opacity:.85} #map .dim{opacity:.25}
+#map .pin{fill:var(--accent);stroke:var(--gold);stroke-width:1.8}
+:root[data-theme="dark"] #map .pin{fill:#b3253f}
+#map .cnt{font:700 8.5px "Source Sans 3",sans-serif;fill:#fff;pointer-events:none}
+.regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (max-width:460px){.regions{grid-template-columns:minmax(0,1fr)}}
+.reg{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer}
+.reg:hover,.reg.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.reg i{width:16px;height:16px;border-radius:4px;margin-top:3px}
+.reg b{display:block;line-height:1.25}
+.reg span{display:block;font-size:14px;line-height:1.35;color:var(--ink-2);margin-top:2px}
+.reg em{display:block;font-style:normal;font-size:13.5px;color:var(--ink-3);margin-top:4px}
+.regpeople{margin-top:14px}
+.regpeople ul{margin:6px 0 0;padding-left:18px;columns:2 220px}
+
+/* links, files, people */
+.links{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.lk{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.lk a.t{font-weight:700;text-decoration:none;color:var(--ink);overflow-wrap:anywhere}
+.lk a.t:hover{color:var(--accent);text-decoration:underline}
+.lk .m{font-size:14px;color:var(--ink-3)} .lk .m a{color:var(--ink-3)}
+.lk .n{font-size:15px;color:var(--ink-2);margin:0}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:16px 0 0}
+.ftable{width:100%;border-collapse:collapse}
+.ftable td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
+.ftable td.n{white-space:nowrap;color:var(--ink-3);font-size:14px}
+.ext{font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:6px;background:var(--chip);color:var(--ink-2);text-transform:uppercase}
+.scroll{overflow-x:auto}
+.people{columns:3 250px;column-gap:28px}
+.pg{break-inside:avoid;margin:0 0 18px}
+.pg h3{display:flex;align-items:center;gap:8px;font-size:17px}
+.pg h3 i{width:12px;height:12px;border-radius:3px}
+.pg ul{list-style:none;margin:0;padding:0} .pg li{padding:3px 0;font-size:15px} .pg li span{color:var(--ink-3)}
+
+/* forms */
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:820px}
+.form .wide{grid-column:1/-1}
+.form label{display:block;font-size:14px;font-weight:700;color:var(--ink-2);margin:0 0 4px}
+.form .field{max-width:none}
+.form select{width:100%}
+@media (max-width:600px){.form{grid-template-columns:minmax(0,1fr)}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{font-size:15px;margin:8px 0 0;color:var(--ink-2)}
+.msg.ok{color:var(--ok);font-weight:700}
+
+/* admin */
+.acard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.acard .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.acard textarea{width:100%;font:inherit;font-size:15px;border:1px solid var(--line-2);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:70px}
+
+.totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;width:48px;height:48px;border-radius:999px;border:0;background:var(--accent);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+:root[data-theme="dark"] .totop{color:#2a0008}
+footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body class="home">
+
+<div class="hero">
+  <div class="wrap">
+    <header class="page-head">
+      <div>
+        <h1><a href="#home">Rural Resident Recruitment</a></h1>
+        <p class="byline">by Ben Winchester, Rural Sociologist. December, 2026.</p>
+      </div>
+      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch color theme">
+        <span class="glyph" id="theme-glyph" aria-hidden="true">&#9790;</span>
+      </button>
+    </header>
+  </div>
+  <svg class="pano" viewBox="0 150 1600 180" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Minnesota landscape: prairie, river bluffs, a lake with a canoe, and pine forest">
+    <circle cx="1020" cy="190" r="34" fill="var(--sun)"/>
+    <path d="M0 210 C180 170 330 196 520 176 S860 150 1060 182 1400 150 1600 170 V330 H0Z" fill="var(--far)"/>
+    <g id="pines-back"></g>
+    <path d="M0 236 C120 214 230 226 330 220 S470 212 560 232 V330 H0Z" fill="var(--prairie)"/>
+    <path d="M0 262 C140 246 260 258 400 250 S520 246 600 262 V330 H0Z" fill="var(--prairie-2)"/>
+    <g id="grass"></g>
+    <g fill="#e9c66a" stroke="var(--prairie-2)" stroke-width="3"><circle cx="160" cy="244" r="13"/><circle cx="196" cy="248" r="11"/><circle cx="300" cy="238" r="12"/></g>
+    <path d="M470 300 L500 168 Q508 152 528 150 L600 146 Q618 146 622 160 L640 222 L700 214 L712 178 Q718 166 734 166 L790 168 Q804 170 806 184 L830 300Z" fill="var(--bluff)"/>
+    <path d="M600 146 Q618 146 622 160 L640 222 L600 300 L560 300Z M790 168 Q804 170 806 184 L830 300 L780 300Z" fill="var(--bluff-2)"/>
+    <path d="M500 168 Q508 152 528 150 L600 146 Q618 146 620 154 L506 162Z M712 178 Q718 166 734 166 L790 168 Q802 170 804 178Z" fill="var(--pine)"/>
+    <path d="M560 330 C600 300 660 296 700 286 S800 276 860 272 L860 330Z" fill="var(--lake)"/>
+    <path d="M800 270 C900 256 1060 254 1180 262 S1300 272 1330 280 L1330 330 L800 330Z" fill="var(--lake)"/>
+    <g stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity=".45"><path d="M880 288 h46 M990 300 h70 M1120 286 h40 M940 314 h54 M1200 308 h60"/></g>
+    <g class="canoe">
+      <path d="M880 280 Q930 292 980 280 L972 288 Q930 297 888 288Z" fill="var(--accent)"/>
+      <circle cx="912" cy="270" r="6" fill="var(--ink)"/><path d="M907 276 h10 v6 h-10Z" fill="var(--gold)"/>
+      <circle cx="950" cy="270" r="6" fill="var(--ink)"/><path d="M945 276 h10 v6 h-10Z" fill="var(--gold)"/>
+      <path d="M960 262 L972 296" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(1180 286)"><path d="M0 6 Q14 -4 30 4 Q20 10 0 6Z" fill="var(--ink)"/><circle cx="28" cy="0" r="5" fill="var(--ink)"/><path d="M32 0 l8 2 l-8 1Z" fill="var(--ink)"/></g>
+    <g id="pines-front"></g>
+    <path d="M0 318 C300 306 700 314 1000 310 S1400 304 1600 312 V330 H0Z" fill="var(--ground)"/>
+  </svg>
+</div>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap" id="tabs">
+    <a href="#home" data-v="home">Home</a><a href="#meetings" data-v="meetings">Meetings</a><a href="#map" data-v="map">Map</a><a href="#links" data-v="links">Links</a><a href="#files" data-v="files">Files</a><a href="#people" data-v="people">People</a><a href="#share" data-v="share" class="cta">Share an update</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section class="view" id="v-home">
+    <div class="grid3">
+      <div>
+        <p class="lede" style="font-size:18px;color:var(--ink)">A monthly peer group for people who recruit and welcome new residents to rural Minnesota. Bring an update, borrow an idea, meet the folks doing this work from the prairie to the pines.</p>
+        <aside class="sign" aria-label="Next meeting">
+          <p class="k">Next meeting</p>
+          <p class="when" id="next-when">Second Tuesday</p>
+          <p class="time">11:00 am – 12:30 pm Central · on Zoom</p>
+          <a class="btn" href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Join the meeting</a>
+          <a class="btn ghost" style="color:#fff;border-color:#c8bfa0;margin-left:6px" href="#share">Share your update</a>
+          <p class="small">The Zoom link goes live the morning of the meeting: z.umn.edu/monthlyruralresidentrecruitment</p>
+        </aside>
+      </div>
+      <div class="panel">
+        <h3>Coming up</h3>
+        <ul class="sched" id="sched"></ul>
+        <p class="note">Second Tuesday of each month, 11:00 am to 12:30 pm Central.</p>
+        <p style="margin:8px 0 0"><b>Explore Minnesota Tourism Conference</b><br><span class="count">January 27–28, 2027, Saint Paul RiverCentre.</span> <a href="https://www.exploreminnesota.com/industry" target="_blank" rel="noopener">Details</a></p>
+      </div>
+      <div class="panel">
+        <h3>Group links</h3>
+        <ul class="qlinks">
+          <li><a href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Join on Zoom</a></li>
+          <li><a href="#meetings">Meeting minutes</a><span>Cleaned-up notes for every meeting since 2020</span></li>
+          <li><a href="https://docs.google.com/document/d/1Mq9hexmwY74vRx7lYb8Qxz08SV9EMFTC70xEoh3Y2XA/edit?tab=t.0" target="_blank" rel="noopener">Original minutes</a><span>The group's running Google Doc</span></li>
+          <li><a href="https://drive.google.com/open?id=1A41WHLo0VlD-87gOSkpmJeM3jxesJ_V3" target="_blank" rel="noopener">Shared files</a><span>Google Drive folder</span></li>
+        </ul>
+        <p class="note">Questions: Ben Winchester, benw@umn.edu</p>
+      </div>
+    </div>
+    <div style="margin-top:22px">
+      <div class="bar"><h3 style="margin:0">Latest from members</h3><a href="#share" class="count">Add yours</a></div>
+      <div class="ucards" id="home-updates"><p class="empty">Member updates will appear here once Ben approves them.</p></div>
+    </div>
+  </section>
+
+  <!-- MEETINGS -->
+  <section class="view" id="v-meetings" hidden>
+    <div class="mlayout">
+      <div class="mside">
+        <div class="bar" style="margin-bottom:8px"><div class="field" style="max-width:none"><input id="m-q" type="search" placeholder="Search all meetings" aria-label="Search all meetings"></div></div>
+        <ul class="mlist" id="m-list"></ul>
+        <p class="note" id="m-count"></p>
+      </div>
+      <div class="mdetail">
+        <div class="msel"><select id="m-select" aria-label="Choose a meeting"></select></div>
+        <div id="m-detail"><p class="empty">Loading the minutes…</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="view" id="v-map" hidden>
+    <h2>Where we work</h2>
+    <p class="lede">Members on Explore Minnesota's map of the state's 11 travel regions. Pins mark the home towns of members' organizations. Click a region to see who works there.</p>
+    <div class="mapgrid">
+      <div><svg id="map" role="img" aria-label="Explore Minnesota's 11 travel regions with member pins"></svg>
+        <p class="note">Statewide, national and out-of-state participants are under People. Region map: Explore Minnesota (exploreminnesota.com).</p></div>
+      <div><div class="regions" id="regions"></div><div class="regpeople panel" id="regpeople" hidden></div></div>
+    </div>
+  </section>
+
+  <!-- LINKS -->
+  <section class="view" id="v-links" hidden>
+    <h2>Articles and links</h2>
+    <p class="lede">Reading from Ben's research library and every link members shared at meetings. Each meeting link opens the meeting where it was shared.</p>
+    <div class="bar">
+      <div class="field"><input id="l-q" type="search" placeholder="Search links" aria-label="Search links"></div>
+      <div class="chips" id="l-src"></div>
+      <select id="l-kind" aria-label="Type of link"><option value="">All types</option></select>
+      <span class="count" id="l-count"></span>
+    </div>
+    <ul class="links" id="l-list"></ul>
+    <div class="pager" id="l-pager"></div>
+  </section>
+
+  <!-- FILES -->
+  <section class="view" id="v-files" hidden>
+    <h2>Files</h2>
+    <p class="lede">Slides, reports and handouts members brought to meetings. Each title opens the group's Google Drive folder that holds it; the date opens that meeting.</p>
+    <div class="bar"><div class="chips" id="f-groups"></div></div>
+    <div id="f-list"></div>
+  </section>
+
+  <!-- PEOPLE -->
+  <section class="view" id="v-people" hidden>
+    <h2>People</h2>
+    <p class="lede">People on the group's member list, by travel region.</p>
+    <div class="bar">
+      <div class="field"><input id="p-q" type="search" placeholder="Find a person or organization" aria-label="Find a participant"></div>
+      <span class="count" id="p-count"></span>
+    </div>
+    <div class="people" id="p-list"></div>
+  </section>
+
+  <!-- SHARE -->
+  <section class="view" id="v-share" hidden>
+    <h2>Share an update</h2>
+    <p class="lede">What is your community or organization working on? Ben reviews each update and adds it to the meeting's record. Updates appear on this site with your name and organization.</p>
+    <div id="share-off" class="panel" hidden><p style="margin:0">Online updates open soon. Until then, email your update to Ben Winchester at benw@umn.edu.</p></div>
+    <form class="form" id="share-form" novalidate>
+      <div><label for="s-name">Your name *</label><div class="field"><input id="s-name" type="text" autocomplete="name" maxlength="80"></div></div>
+      <div><label for="s-org">Organization</label><div class="field"><input id="s-org" type="text" autocomplete="organization" maxlength="120"></div></div>
+      <div><label for="s-town">Town or county</label><div class="field"><input id="s-town" type="text" maxlength="60"></div></div>
+      <div><label for="s-meeting">For which meeting?</label><select id="s-meeting"></select></div>
+      <div class="wide"><label for="s-text">Your update *</label><div class="field"><textarea id="s-text" maxlength="2000" placeholder="New programs, events, wins, questions for the group…"></textarea></div></div>
+      <div><label for="s-link">A link to share (optional)</label><div class="field"><input id="s-link" type="url" placeholder="https://"></div></div>
+      <div><label for="s-email">Your email (optional, only Ben sees it)</label><div class="field"><input id="s-email" type="email" autocomplete="email" maxlength="120"></div></div>
+      <div class="hp" aria-hidden="true"><label for="s-website">Website</label><input id="s-website" type="text" tabindex="-1" autocomplete="off"></div>
+      <div class="wide"><button class="btn" type="submit" id="s-go">Send my update</button> <span class="msg" id="s-msg" role="status"></span></div>
+    </form>
+  </section>
+
+  <!-- ADMIN (not in the menu; open with #admin) -->
+  <section class="view" id="v-admin" hidden>
+    <h2>Admin</h2>
+    <div id="a-login" class="panel" style="max-width:520px">
+      <p style="margin:0 0 10px">Enter your admin key. It stays only in this browser tab.</p>
+      <form id="a-login-form" class="bar" style="margin:0"><div class="field"><input id="a-key" type="password" autocomplete="current-password" aria-label="Admin key"></div><button class="btn maroon" type="submit">Unlock</button></form>
+      <p class="msg" id="a-login-msg"></p>
+    </div>
+    <div id="a-main" hidden>
+      <div class="bar"><div class="chips" id="a-tabs"></div><button type="button" class="btn ghost small" id="a-refresh">Refresh</button><button type="button" class="btn ghost small" id="a-lock">Lock</button><span class="msg" id="a-msg" role="status"></span></div>
+      <div id="a-body"></div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap">Convened by University of Minnesota Extension. Questions: Ben Winchester, benw@umn.edu.</div></footer>
+<button type="button" class="totop" id="totop" aria-label="Back to top" hidden>&#8593;</button>
+
+<script>
+/* The canonical toggle, copied from 1.Claude\_standard-wrapper.html. Light is the default; nothing reads the OS setting. */
+(function(){
+  var KEY = 'bw-theme-resident-recruitment';
+  var SUN = '☀', MOON = '☾';
+  var root = document.documentElement, btn = document.getElementById('theme-toggle'), glyph = document.getElementById('theme-glyph');
+  function current(){ return root.getAttribute('data-theme') || 'light'; }
+  function paint(){ var dark = current() === 'dark'; glyph.textContent = dark ? SUN : MOON; btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
+  try{ var saved = localStorage.getItem(KEY); if(saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved); }catch(e){}
+  paint();
+  btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
+})();
+</script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

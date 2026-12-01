@@ -1,0 +1,7 @@
+CODEBOOK: picks.json
+"Ben's picks" reading list: resident recruitment items from Ben Winchester's Working Library (1.Claude\Ben Winchester AI Agent\rewriting-the-rural-narrative-repository-v1.2.html, Resident Recruitment section) and his bookmarks (1.Claude\Personal\1. Email and Contacts\bookmarks\data\bookmarks_clean.csv, category "newcomers", public links checked as live or moved).
+  title   item title
+  url     web address
+  source  publisher and date
+  kind    article|research|program|video|tool
+  note    one-line description (Claude's wording)

@@ -1,0 +1,497 @@
+[
+{
+"name": "Rick Schara",
+"org": "West Central Initiative",
+"town": "Fergus Falls",
+"region": "central_lakes"
+},
+{
+"name": "Kelly Asche",
+"org": "Center for Rural Policy and Development",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Beth Pierce",
+"org": "Hello Range!",
+"town": "Hibbing",
+"region": "iron_range"
+},
+{
+"name": "Erik Osberg",
+"org": "Otter Tail County Rural Rebound Initiative",
+"town": "Fergus Falls",
+"region": "central_lakes"
+},
+{
+"name": "Chet Bodin",
+"org": "Minnesota DEED",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Melissa Streich",
+"org": "Upper Minnesota Valley Regional Development Commission",
+"town": "Appleton",
+"region": "minnesota_river_valley"
+},
+{
+"name": "Della Ludwig",
+"org": "DEED Workforce Strategy Consultant",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Dawn Hegland",
+"org": "Upper Minnesota Valley Regional Development Commission",
+"town": "Appleton",
+"region": "minnesota_river_valley"
+},
+{
+"name": "Molly Hilligoss",
+"org": "Welcoming America",
+"town": "",
+"region": "National",
+"place": ""
+},
+{
+"name": "Ryan Vesey",
+"org": "Greater Mankato Growth",
+"town": "Mankato",
+"region": "south_lakes"
+},
+{
+"name": "Amber Lewis",
+"org": "Northspan",
+"town": "Duluth",
+"region": "lake_superior_north_shore"
+},
+{
+"name": "Nate Reuss",
+"org": "Mid-Minnesota Development Commission",
+"town": "Willmar",
+"region": "central_lakes"
+},
+{
+"name": "Gail Cruikshank",
+"org": "Greater St. Cloud Development Corporation",
+"town": "St. Cloud",
+"region": "central_lakes"
+},
+{
+"name": "Erin Echternach",
+"org": "Greater Bemidji",
+"town": "Bemidji",
+"region": "north_lakes"
+},
+{
+"name": "Tara Mastel",
+"org": "Montana State University Extension",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Montana"
+},
+{
+"name": "Brandon Hofstedt",
+"org": "University of Minnesota Extension",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "DeeDee LeMier",
+"org": "University of Minnesota Extension",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "John B.",
+"org": "University of Minnesota Extension",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Neil",
+"org": "University of Minnesota Extension",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Ben Winchester",
+"org": "University of Minnesota Extension (convener)",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Miriam Kero",
+"org": "Hello Range!",
+"town": "Hibbing",
+"region": "iron_range"
+},
+{
+"name": "Sean Ranum",
+"org": "Northwest Regional Development Commission",
+"town": "Warren",
+"region": "red_river_valley"
+},
+{
+"name": "Darla Waldner",
+"org": "Northwest Regional Development Commission",
+"town": "Warren",
+"region": "red_river_valley"
+},
+{
+"name": "Jim Retka",
+"org": "Northwest Regional Development Commission",
+"town": "Warren",
+"region": "red_river_valley"
+},
+{
+"name": "Thomas Hall",
+"org": "Resident recruitment and talent management researcher",
+"town": "",
+"region": "Researchers",
+"place": ""
+},
+{
+"name": "Brenda Shafer-Pellinen",
+"org": "Arrowhead Area Agency on Aging; Arrowhead Regional Consortium for Healthcare Staffing",
+"town": "Duluth",
+"region": "lake_superior_north_shore"
+},
+{
+"name": "Jim Russell",
+"org": "Economic geographer",
+"town": "",
+"region": "Researchers",
+"place": ""
+},
+{
+"name": "Mary Hodson",
+"org": "Explore Hutchinson",
+"town": "Hutchinson",
+"region": "minnesota_river_valley"
+},
+{
+"name": "Lauren Bennett McGinty",
+"org": "Explore Minnesota",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Xinyi Qian",
+"org": "University of Minnesota Extension Tourism Center",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Josh Hansen-Connell",
+"org": "Otter Tail County",
+"town": "Fergus Falls",
+"region": "central_lakes"
+},
+{
+"name": "Kris Hohensee",
+"org": "Forward Worthington",
+"town": "Worthington",
+"region": "prairielands"
+},
+{
+"name": "Michelle Marotzke",
+"org": "City of Preston",
+"town": "Preston",
+"region": "bluff_country"
+},
+{
+"name": "KeKe Stephenson",
+"org": "IRRR",
+"town": "Eveleth",
+"region": "iron_range"
+},
+{
+"name": "Shawn Herhusky",
+"org": "IRRR",
+"town": "Eveleth",
+"region": "iron_range"
+},
+{
+"name": "Mike Knutson",
+"org": "Dakota Resources",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "South Dakota"
+},
+{
+"name": "Kathryn Leys",
+"org": "University of Minnesota Extension",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Kristin Anderson",
+"org": "Northwest Minnesota Foundation",
+"town": "Bemidji",
+"region": "north_lakes"
+},
+{
+"name": "Chloe Keprios",
+"org": "Northwest Minnesota Foundation",
+"town": "Bemidji",
+"region": "north_lakes"
+},
+{
+"name": "Lynn Jenc",
+"org": "Alexandria Public Schools, Hello Alex!",
+"town": "Alexandria",
+"region": "central_lakes"
+},
+{
+"name": "Michelle Landsverk",
+"org": "Advance Thief River; Thief River Falls–Fosston Making It Home",
+"town": "Thief River Falls",
+"region": "red_river_valley"
+},
+{
+"name": "Brittany Rolf",
+"org": "Welcoming Communities in Pennington County",
+"town": "Thief River Falls",
+"region": "red_river_valley"
+},
+{
+"name": "Aiden Opatz",
+"org": "University of Minnesota Extension",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Fernando Quijano",
+"org": "University of Minnesota Extension",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Reid Forgrave",
+"org": "Minnesota Star Tribune",
+"town": "",
+"region": "Press",
+"place": ""
+},
+{
+"name": "Carol Burr",
+"org": "Bois Forte Band of Chippewa, Planning and Community Development",
+"town": "Nett Lake",
+"region": "north_lakes"
+},
+{
+"name": "Vondalee Carr",
+"org": "Bois Forte Band of Chippewa, 477 Program",
+"town": "Nett Lake",
+"region": "north_lakes"
+},
+{
+"name": "Betsy Olivanti",
+"org": "City of Hibbing Economic Development",
+"town": "Hibbing",
+"region": "iron_range"
+},
+{
+"name": "Jessica Miller",
+"org": "DEED Workforce Strategy Consultant",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Renee Cardarelle",
+"org": "Cardarelle Consulting, Twin Cities",
+"town": "Minneapolis",
+"region": "minneapolis_st_paul_metro"
+},
+{
+"name": "Brenda Bauman",
+"org": "Warroad Making It Home",
+"town": "Warroad",
+"region": "north_lakes"
+},
+{
+"name": "Kristin Eggerling",
+"org": "Hallock Making It Home",
+"town": "Hallock",
+"region": "red_river_valley"
+},
+{
+"name": "Cristina Ortiz",
+"org": "University of Minnesota Morris (December 2024 guest)",
+"town": "Morris",
+"region": "central_lakes"
+},
+{
+"name": "Danielle Piraino",
+"org": "University of Minnesota Southeast Regional Sustainable Development Partnership",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Frances Fyten",
+"org": "Explore Minnesota",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Karina Hill",
+"org": "Explore Minnesota",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Cory Hepola",
+"org": "Brookshire Company",
+"town": "",
+"region": "Other",
+"place": ""
+},
+{
+"name": "Mike Nicholas",
+"org": "Mid-Minnesota Development Commission",
+"town": "Willmar",
+"region": "central_lakes"
+},
+{
+"name": "Lacey Squire",
+"org": "Hello Neighbor! (Ely)",
+"town": "Ely",
+"region": "north_lakes"
+},
+{
+"name": "Briana Broberg",
+"org": "Welcoming America",
+"town": "",
+"region": "National",
+"place": ""
+},
+{
+"name": "Guillermo Narvaez",
+"org": "University of Minnesota Extension",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Padma Kannan",
+"org": "University of Minnesota Extension",
+"town": "",
+"region": "Statewide",
+"place": ""
+},
+{
+"name": "Maddi Clavin",
+"org": "CEDA",
+"town": "Chatfield",
+"region": "bluff_country"
+},
+{
+"name": "Karen Tolkkinen",
+"org": "Minnesota Star Tribune",
+"town": "",
+"region": "Press",
+"place": ""
+},
+{
+"name": "Sheri Wegner",
+"org": "Kandiyohi County",
+"town": "Willmar",
+"region": "central_lakes"
+},
+{
+"name": "Hope Williams",
+"org": "",
+"town": "",
+"region": "Other",
+"place": ""
+},
+{
+"name": "Brian Arola",
+"org": "MinnPost",
+"town": "",
+"region": "Press",
+"place": ""
+},
+{
+"name": "Chuck Hibberd",
+"org": "Nebraska partners",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Nebraska"
+},
+{
+"name": "Will Andresen",
+"org": "Nebraska partners",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Nebraska"
+},
+{
+"name": "Kara Asmus",
+"org": "Nebraska partners",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Nebraska"
+},
+{
+"name": "Becky Boesen",
+"org": "Nebraska partners",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Nebraska"
+},
+{
+"name": "Cindy Huff",
+"org": "Nebraska partners",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Nebraska"
+},
+{
+"name": "Nicole Sedlacek",
+"org": "Nebraska partners",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Nebraska"
+},
+{
+"name": "Anders Olson",
+"org": "Nebraska partners",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Nebraska"
+},
+{
+"name": "Matt Sehnert",
+"org": "Nebraska partners",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Nebraska"
+},
+{
+"name": "Jeff Yost",
+"org": "Nebraska partners",
+"town": "",
+"region": "Beyond Minnesota",
+"place": "Nebraska"
+}
+]

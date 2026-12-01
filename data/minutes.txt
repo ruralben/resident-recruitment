@@ -1,0 +1,15 @@
+CODEBOOK: minutes.json
+Cleaned minutes of the Rural Resident Recruitment and Welcoming monthly meetings, Sept 2020 to Nov 2026, newest first.
+Source: the group's Google Doc "Minnesota Resident Recruitment and Welcoming Minutes" (docs.google.com/document/d/1Mq9hexmwY74vRx7lYb8Qxz08SV9EMFTC70xEoh3Y2XA), exported Dec 1, 2026, rewritten by Claude for clarity. No email addresses or phone numbers.
+Built by build/build_minutes.py from build/clean/clean1-4.json.
+One object per meeting:
+  date        YYYY-MM-DD, or YYYY-MM when the minutes give only a month (2020-2022)
+  status      held | cancelled | no notes
+  title       short theme of the meeting (Claude's wording)
+  attendees   list of names as recorded (early meetings: people who gave updates)
+  summary     2-3 sentence summary
+  updates     list of {who, org, text}: member round-robin updates
+  discussion  list of group discussion points
+  next_steps  list of decisions, follow-ups and announced events
+  links       list of {url, title, shared_by, note, kind}; kind = article|report|research|program|event|video|tool|organization|meeting file
+Date fixes: 2024-10-12 in the doc is 2024-10-08 (Oct 12 was a Saturday; merged with its duplicate); 2023-11-15 is 2023-11-14 (the October notes set Nov 14).

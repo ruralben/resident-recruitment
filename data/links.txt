@@ -1,0 +1,9 @@
+CODEBOOK: links.json
+Every unique web link shared in the meeting minutes, newest first (first time shared). Zoom recordings and summaries are left out.
+Built by build/build_minutes.py from minutes.json.
+  url        the link as written in the minutes
+  title      a readable title (Claude's wording, from context or the address)
+  note       why it was shared, one line
+  kind       article|report|research|program|event|video|tool|organization|meeting file ("meeting file" = a group Google file)
+  shared_by  name of the member who shared it, if recorded
+  date       meeting date the link was first shared (YYYY-MM-DD or YYYY-MM)
