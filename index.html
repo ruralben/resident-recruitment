@@ -196,6 +196,7 @@ select{padding-right:12px;width:auto;max-width:100%}
 .totop{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:30;width:48px;height:48px;border-radius:999px;border:0;background:var(--accent);color:#fff;font-size:22px;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 :root[data-theme="dark"] .totop{color:#2a0008}
 footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px solid var(--line)}
+.masked{-webkit-text-security:disc;text-security:disc}
 </style>
 </head>
 <body class="home">
@@ -364,7 +365,8 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
     <h2>Admin</h2>
     <div id="a-login" class="panel" style="max-width:520px">
       <p style="margin:0 0 10px">Enter your admin key. It stays only in this browser tab.</p>
-      <form id="a-login-form" class="bar" style="margin:0"><input type="text" name="username" value="Resident Recruitment admin" autocomplete="username" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"><div class="field"><input id="a-key" type="password" autocomplete="current-password" aria-label="Admin key"></div><button class="btn maroon" type="submit">Unlock</button></form>
+      <!-- Not a <form> and not type="password", so browsers do not offer to save the key -->
+      <div id="a-login-form" class="bar" style="margin:0"><div class="field"><input id="a-key" class="masked" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-label="Admin key"></div><button class="btn maroon" type="button" id="a-unlock">Unlock</button></div>
       <p class="msg" id="a-login-msg"></p>
     </div>
     <div id="a-main" hidden>
@@ -390,7 +392,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
 })();
 </script>
-<script src="config.js?v=20261201d"></script>
-<script src="app.js?v=20261201d"></script>
+<script src="config.js?v=20261201e"></script>
+<script src="app.js?v=20261201e"></script>
 </body>
 </html>

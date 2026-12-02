@@ -316,7 +316,9 @@ function adminRender(){
     body.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => apost({action:'remove', id:b.dataset.id})));
   }
 }
-$('#a-login-form').addEventListener('submit', e => { e.preventDefault(); AKEY = $('#a-key').value.trim(); try { sessionStorage.setItem('rr-admin', AKEY); } catch (x) {} adminLoad(); });
+const unlock = () => { AKEY = $('#a-key').value.trim(); if (!AKEY) return; try { sessionStorage.setItem('rr-admin', AKEY); } catch (x) {} adminLoad(); };
+$('#a-unlock').addEventListener('click', unlock);
+$('#a-key').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); unlock(); } });
 $('#a-refresh').addEventListener('click', () => { adminLoad(); loadLive(); });
 $('#a-lock').addEventListener('click', () => { AKEY = ''; ADATA = null; try { sessionStorage.removeItem('rr-admin'); } catch (x) {} $('#a-key').value = ''; $('#a-main').hidden = true; $('#a-login').hidden = false; });
 
