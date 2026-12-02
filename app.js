@@ -40,7 +40,7 @@ document.querySelectorAll('.field input, .field textarea').forEach(addClear);
 })();
 
 /* schedule: second Tuesday of each month */
-const secondTue = (y, m) => { const d = new Date(y, m, 1); return new Date(y, m, 1 + ((2 - d.getDay() + 7) % 7) + 7, 12, 30); };
+const secondTue = (y, m) => { const d = new Date(y, m, 1); return new Date(y, m, 1 + ((2 - d.getDay() + 7) % 7) + 7, 23, 59); };   // the meeting stays "next" all day
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const UPCOMING = (() => { const now = new Date(); let y = now.getFullYear(), m = now.getMonth(); const out = [];
   while (out.length < 6) { const d = secondTue(y, m); if (d >= now) out.push(d); m++; if (m > 11) { m = 0; y++; } } return out; })();
@@ -103,9 +103,13 @@ totop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}
 function renderHome(){
   const wd = d => d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
   $('#next-when').textContent = wd(UPCOMING[0]);
-  $('#sched').innerHTML = UPCOMING.map(d => `<li><div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3).toUpperCase()}</span></div><div><a href="#meetings/${iso(d)}">${esc(d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</a><div class="s">${LIVE.updates.filter(u => u.meeting === iso(d)).length ? LIVE.updates.filter(u => u.meeting === iso(d)).length + ' member updates' : '11:00 am – 12:30 pm'}</div></div></li>`).join('');
-  const ups = [...LIVE.updates].sort((a, b) => String(b.submitted).localeCompare(String(a.submitted))).slice(0, 4);
-  if (ups.length) $('#home-updates').innerHTML = ups.map(u => `<div class="ucard"><div class="m"><b style="color:var(--ink)">${esc(u.name)}</b>${u.org ? ', ' + esc(u.org) : ''}${u.town ? ' · ' + esc(u.town) : ''}${u.meeting ? ` · <a href="#meetings/${esc(u.meeting)}">${esc(shortDate(u.meeting))} meeting</a>` : ''}</div><p>${esc(u.text)}</p></div>`).join('');
+  $('#sched').innerHTML = UPCOMING.map(d => `<li><div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3).toUpperCase()}</span></div><div><a href="#meetings/${iso(d)}">${esc(d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</a><div class="s">${(n => n ? `<a href="#meetings/${iso(d)}" style="font-weight:400">${n} member update${n === 1 ? '' : 's'}</a>` : '11:00 am – 12:30 pm')(LIVE.updates.filter(u => u.meeting === iso(d)).length)}</div></div></li>`).join('');
+  const nx = iso(UPCOMING[0]), isToday = nx === today();
+  $('#home-up-h').textContent = isToday ? 'Updates for today’s meeting' : `Updates for the ${shortDate(nx)} meeting`;
+  const ups = LIVE.updates.filter(u => u.meeting === nx).sort((a, b) => String(a.submitted).localeCompare(String(b.submitted)));
+  $('#home-updates').innerHTML = ups.length ? ups.map(u => { const l = safeUrl(u.link); return `<div class="ucard"><div class="m"><b style="color:var(--ink)">${esc(u.name)}</b>${u.org ? ', ' + esc(u.org) : ''}${u.town ? ' · ' + esc(u.town) : ''}</div><p>${esc(u.text)}${l ? ` <a href="${esc(l)}" target="_blank" rel="noopener">Link</a>` : ''}</p></div>`; }).join('')
+    : `<p class="empty">No updates yet for ${esc(fmtDate(nx))}. <a href="#share">Share yours</a> and it shows here right away.</p>`;
+  $('#home-up-live').hidden = !API;
 }
 
 /* ---------- meetings ---------- */
@@ -131,18 +135,18 @@ function showMeeting(date){
   const older = MEET[i + 1], newer = MEET[i - 1];
   const li = arr => arr && arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   const link = (u, t) => { u = safeUrl(u); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : esc(t); };
-  const up = m.date > today();
+  const up = m.date >= today();
   let h = `<div class="mnav">${older ? `<a class="btn ghost small" href="#meetings/${esc(older.date)}">← Earlier: ${esc(shortDate(older.date))}</a>` : '<span></span>'}${newer ? `<a class="btn ghost small" href="#meetings/${esc(newer.date)}">Later: ${esc(shortDate(newer.date))} →</a>` : ''}</div>
     <h2>${esc(fmtDate(m.date))}</h2><p class="lede" style="margin-bottom:6px"><b>${esc(m.status === 'cancelled' ? 'No meeting' : m.title || '')}</b>${up ? ' · 11:00 am – 12:30 pm Central · <a href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Zoom</a>' : ''}</p>`;
   if (m.summary) h += `<p>${esc(m.summary)}</p>`;
   if (m.attendees && m.attendees.length) h += `<p class="att"><b>Attended (${m.attendees.length}):</b> ${esc(m.attendees.join(', '))}</p>`;
   if (m.updates.length) h += `<h4>Updates</h4><ul>${m.updates.map(u => `<li><span class="who">${esc(u.who)}</span>${u.org ? ` <span class="org">(${esc(u.org)})</span>` : ''}: ${esc(u.text)}${u.link ? ' ' + link(u.link, 'Link') : ''}${u.added ? ' <span class="tag up">added</span>' : ''}</li>`).join('')}</ul>`;
-  if (m.member.length) h += `<h4>Member updates submitted</h4><ul>${m.member.map(u => `<li><span class="who">${esc(u.name)}</span>${u.org ? ` <span class="org">(${esc(u.org)}${u.town ? ', ' + esc(u.town) : ''})</span>` : ''}: ${esc(u.text)}${u.link ? ' ' + link(u.link, 'Link') : ''}</li>`).join('')}</ul>`;
+  if (m.member.length) h += `<h4>Member updates${up ? ' <span class="count" style="font-weight:400">· refreshes every minute</span>' : ''}</h4><ul>${m.member.map(u => `<li><span class="who">${esc(u.name)}</span>${u.org ? ` <span class="org">(${esc(u.org)}${u.town ? ', ' + esc(u.town) : ''})</span>` : ''}: ${esc(u.text)}${u.link ? ' ' + link(u.link, 'Link') : ''}</li>`).join('')}</ul>`;
   if (m.discussion.length) h += `<h4>Discussion</h4>${li(m.discussion)}`;
   if (m.next_steps && m.next_steps.length) h += `<h4>Next steps and announcements</h4>${li(m.next_steps)}`;
   if (m.links.length) h += `<h4>Links shared (${m.links.length})</h4><ul>${m.links.map(l => `<li>${link(l.url, l.title)}${l.shared_by ? ` <span class="org">· ${esc(l.shared_by)}</span>` : ''}${l.note ? ` — ${esc(l.note)}` : ''}</li>`).join('')}</ul>`;
   if (m.files.length) h += `<h4>Files from this meeting (${m.files.length})</h4><ul>${m.files.map(f => `<li>${link(f.href, f.title)} <span class="ext">${esc(f.ext)}</span></li>`).join('')}</ul>`;
-  if (up && !m.member.length && !m.updates.length) h += `<div class="panel" style="margin-top:14px"><p style="margin:0">Have news for this meeting? <a href="#share">Share your update</a> and it will be added here.</p></div>`;
+  if (up) h += `<div class="panel" style="margin-top:14px"><p style="margin:0">Have news for this meeting? <a href="#share">Share your update</a> and it shows here right away.</p></div>`;
   if (!up && !m.summary && !m.updates.length && !m.links.length && !m.files.length) h += '<p class="empty">No notes were recorded for this meeting.</p>';
   $('#m-detail').innerHTML = h;
 }
@@ -241,14 +245,16 @@ $('#share-form').addEventListener('submit', async e => {
   try {
     const r = await fetch(API, {method:'POST', body:JSON.stringify({action:'submit', name:v('#s-name'), org:v('#s-org'), town:v('#s-town'), meeting:$('#s-meeting').value, text:v('#s-text'), link:v('#s-link'), email:v('#s-email'), website:$('#s-website').value})}).then(r => r.json());
     if (!r.ok) throw new Error(r.error);
+    const md = $('#s-meeting').value;
     $('#share-form').reset(); document.querySelectorAll('#share-form .clear').forEach(b => b.hidden = true); setupShare();
-    msg.className = 'msg ok'; msg.textContent = 'Thank you! Ben will review your update and add it to the meeting record.';
+    msg.className = 'msg ok'; msg.innerHTML = `Thank you! Your update is on the <a href="#meetings/${esc(md)}">${esc(fmtDate(md))} meeting page</a>. Ben adds it to the official minutes.`;
+    refreshLive();
   } catch (err) { msg.textContent = 'That did not go through. Please try again, or email your update to benw@umn.edu.'; }
   $('#s-go').disabled = false;
 });
 
 /* ---------- hidden admin panel (#admin) ---------- */
-let AKEY = '', ADATA = null, aTab = 'pending';
+let AKEY = '', ADATA = null, aTab = 'approved';
 try { AKEY = sessionStorage.getItem('rr-admin') || ''; } catch (e) {}
 const amsg = t => { $('#a-msg').textContent = t || ''; };
 async function adminLoad(){
@@ -268,7 +274,7 @@ function meetingOptions(sel){ return MEET.map(m => `<option value="${esc(m.date)
 function adminRender(){
   if (!ADATA) return;
   const ups = ADATA.updates || [], by = s => ups.filter(u => (u.status || 'pending') === s);
-  const tabs = [['pending', `Pending (${by('pending').length})`], ['approved', `Approved (${by('approved').length})`], ['minuted', `In minutes (${by('minuted').length})`], ['add', 'Add to a meeting'], ['added', `Added items (${(ADATA.additions || []).length})`], ['rejected', `Rejected (${by('rejected').length})`]];
+  const tabs = [['approved', `On the site (${by('approved').length})`], ['minuted', `In minutes (${by('minuted').length})`], ['add', 'Add to a meeting'], ['added', `Added items (${(ADATA.additions || []).length})`], ['rejected', `Hidden (${by('rejected').length})`], ...(by('pending').length ? [['pending', `Held (${by('pending').length})`]] : [])];
   $('#a-tabs').innerHTML = tabs.map(([k, t]) => `<button type="button" class="chip ${k === aTab ? 'on' : ''}" data-k="${k}">${esc(t)}</button>`).join('');
   $('#a-tabs').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { aTab = b.dataset.k; adminRender(); }));
   const body = $('#a-body');
@@ -278,10 +284,10 @@ function adminRender(){
       <div><b>${esc(u.name)}</b>${u.org ? ', ' + esc(u.org) : ''}${u.town ? ' · ' + esc(u.town) : ''} <span class="count">· sent ${esc(String(u.submitted).slice(0, 10))}${u.email ? ' · ' + esc(u.email) : ''}</span></div>
       <textarea aria-label="Update text">${esc(u.text)}</textarea>${u.link ? `<div class="count">Link: ${esc(u.link)}</div>` : ''}
       <div class="row"><label class="count">Meeting <select class="a-meet">${meetingOptions(u.meeting)}</select></label>
-        ${aTab !== 'approved' ? '<button class="btn small" data-s="approved">Approve</button>' : ''}
+        ${aTab !== 'approved' ? '<button class="btn small" data-s="approved">Show on site</button>' : ''}
         ${aTab !== 'minuted' ? '<button class="btn small maroon" data-s="minuted">Add to minutes</button>' : ''}
         <button class="btn ghost small" data-act="save">Save edits</button>
-        ${aTab !== 'rejected' ? '<button class="btn ghost small" data-s="rejected">Reject</button>' : '<button class="btn ghost small" data-s="pending">Back to pending</button>'}
+        ${aTab !== 'rejected' ? '<button class="btn ghost small" data-s="rejected">Hide</button>' : ''}
       </div></div>`).join('') : '<p class="empty">Nothing here.</p>';
     body.querySelectorAll('.acard').forEach(c => {
       const id = c.dataset.id, meet = () => c.querySelector('.a-meet').value;
@@ -316,10 +322,27 @@ $('#a-lock').addEventListener('click', () => { AKEY = ''; ADATA = null; try { se
 
 /* ---------- load ---------- */
 function renderAll(){ buildMeetings(); renderHome(); setupLinkFilters(); renderLinks(); renderFiles(); renderPeople(); drawMap(); setupShare(); route(); }
+async function fetchLive(){
+  const r = await fetch(`${API}?action=public&t=${Date.now()}`).then(r => r.json());
+  if (!r.ok) return false;
+  const next = {updates:r.updates || [], additions:r.additions || []}, changed = JSON.stringify(next) !== JSON.stringify(LIVE);
+  LIVE = next; return changed;
+}
 async function loadLive(){
   if (!API) return;
-  try { const r = await fetch(`${API}?action=public`).then(r => r.json()); if (r.ok) { LIVE = {updates:r.updates || [], additions:r.additions || []}; renderAll(); } } catch (e) {}
+  try { if (await fetchLive()) renderAll(); } catch (e) {}
 }
+/* during a meeting people watch updates arrive: refresh about once a minute while the page is open, without moving the page */
+async function refreshLive(){
+  if (!API) return;
+  try { if (!(await fetchLive())) return; } catch (e) { return; }
+  const y = window.scrollY, h = decodeURIComponent(location.hash.slice(1)).split('/')[0];
+  buildMeetings(); renderHome(); setupLinkFilters(); renderLinks();
+  if (h === 'meetings') showMeeting(curMeeting);
+  window.scrollTo(0, y);
+}
+setInterval(() => { if (document.visibilityState === 'visible') refreshLive(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshLive(); });
 const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 Promise.all(['minutes','links','picks','participants','regions','files'].map(n => get(`data/${n}.json`)))
   .then(([mi, li, pk, pe, geo, fi]) => { MIN = mi; LINKS = li; PICKS = pk; PEOPLE = pe; GEO = geo; FILES = fi; renderAll(); loadLive(); })

@@ -277,8 +277,8 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
       </div>
     </div>
     <div style="margin-top:22px">
-      <div class="bar"><h3 style="margin:0">Latest from members</h3><a href="#share" class="count">Add yours</a></div>
-      <div class="ucards" id="home-updates"><p class="empty">Member updates will appear here once Ben approves them.</p></div>
+      <div class="bar"><h3 style="margin:0" id="home-up-h">Updates for the next meeting</h3><span class="count"><span id="home-up-live" hidden>Refreshes every minute · </span><a href="#share">Add yours</a></span></div>
+      <div class="ucards" id="home-updates"><p class="empty">Member updates for the next meeting appear here.</p></div>
     </div>
   </section>
 
@@ -344,7 +344,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   <!-- SHARE -->
   <section class="view" id="v-share" hidden>
     <h2>Share an update</h2>
-    <p class="lede">What is your community or organization working on? Ben reviews each update and adds it to the meeting's record. Updates appear on this site with your name and organization.</p>
+    <p class="lede">What is your community or organization working on? Your update appears on the meeting's page right away, with your name and organization, so the group can see it before and during the meeting. Ben then adds it to the official minutes.</p>
     <div id="share-off" class="panel" hidden><p style="margin:0">Online updates open soon. Until then, email your update to Ben Winchester at benw@umn.edu.</p></div>
     <form class="form" id="share-form" novalidate>
       <div><label for="s-name">Your name *</label><div class="field"><input id="s-name" type="text" autocomplete="name" maxlength="80"></div></div>
@@ -390,7 +390,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
 })();
 </script>
-<script src="config.js?v=20261201b"></script>
-<script src="app.js?v=20261201b"></script>
+<script src="config.js?v=20261201c"></script>
+<script src="app.js?v=20261201c"></script>
 </body>
 </html>
