@@ -138,6 +138,9 @@ function route(){
   VIEWS.forEach(x => $('#v-' + x).hidden = x !== view);
   document.querySelectorAll('#tabs a').forEach(a => a.classList.toggle('on', a.dataset.v === view));
   document.body.classList.toggle('home', view === 'home');
+  /* other tabs show a short strip: frame it on the lake so the canoe and loon stay whole */
+  const pano = document.querySelector('.pano');
+  if (pano) { pano.setAttribute('viewBox', view === 'home' ? '0 150 1600 180' : '0 240 1600 90'); pano.setAttribute('preserveAspectRatio', view === 'home' ? 'xMidYMax slice' : 'xMidYMid slice'); }
   if (view === 'meetings') showMeeting(arg);
   if (view === 'admin') adminOpen();
   window.scrollTo(0, 0);

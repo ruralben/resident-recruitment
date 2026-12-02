@@ -47,7 +47,7 @@ h3{font-size:19px;margin:0 0 6px}
 .theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .theme-toggle .glyph{font-size:17px;line-height:1}
 .pano{display:block;width:100%;height:clamp(90px,11vw,170px)}
-body:not(.home) .pano{height:46px}
+body:not(.home) .pano{height:60px}
 @media (prefers-reduced-motion:no-preference){.canoe{animation:paddle 38s linear infinite}}
 @keyframes paddle{from{transform:translateX(0)}to{transform:translateX(330px)}}
 
@@ -499,7 +499,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
 })();
 </script>
-<script src="config.js?v=20261202g"></script>
-<script src="app.js?v=20261202g"></script>
+<script src="config.js?v=20261202h"></script>
+<script src="app.js?v=20261202h"></script>
 </body>
 </html>
