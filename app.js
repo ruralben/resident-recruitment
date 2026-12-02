@@ -525,7 +525,9 @@ async function refreshLive(){
 setInterval(() => { if (document.visibilityState === 'visible') refreshLive(); }, 60000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshLive(); });
 const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
-Promise.all(['minutes','links','picks','participants','regions','files'].map(n => get(`data/${n}.json`)))
+/* data files carry the same ?v= as app.js in index.html, so a new version reaches visitors right away */
+const DV = ((document.querySelector('script[src^="app.js"]') || {}).src || '').split('v=')[1] || '';
+Promise.all(['minutes','links','picks','participants','regions','files'].map(n => get(`data/${n}.json${DV ? '?v=' + DV : ''}`)))
   .then(([mi, li, pk, pe, geo, fi]) => { MIN = mi; LINKS = li; PICKS = pk; PEOPLE = pe; GEO = geo; FILES = fi; renderAll(); loadLive(); })
   .catch(() => { $('#m-detail').innerHTML = '<p class="empty">The page data could not be loaded. Please reload.</p>'; route(); });
 }
