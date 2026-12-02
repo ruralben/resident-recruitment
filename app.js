@@ -228,7 +228,7 @@ function drawMap(){
   const rp = $('#regpeople'), reg = regionFilter === 'Statewide' ? {id:'Statewide', name:'Statewide'} : GEO.regions.find(r => r.id === regionFilter);
   rp.hidden = !reg;
   if (reg) { const ps = PEOPLE.filter(p => p.region === reg.id);
-    rp.innerHTML = `<h3>${esc(reg.name)}</h3>${ps.length ? `<ul>${ps.map(p => `<li><b>${esc(p.name)}</b>, ${esc(p.org)}${p.town ? ' (' + esc(p.town) + ')' : ''}</li>`).join('')}</ul>` : '<p class="empty">No members from this region yet.</p>'}`; }
+    rp.innerHTML = `<h3>${esc(reg.name)}</h3>${ps.length ? `<ul>${ps.map(p => `<li><b>${esc(p.name)}</b>, ${esc(p.org)}${p.town || p.place ? ' (' + esc(p.town || p.place) + ')' : ''}</li>`).join('')}</ul>` : '<p class="empty">No members from this region yet.</p>'}`; }
 }
 function setRegion(r){ regionFilter = regionFilter === r ? '' : r; drawMap(); }
 

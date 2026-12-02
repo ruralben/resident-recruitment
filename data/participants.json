@@ -104,9 +104,8 @@
 {
 "name": "DeeDee LeMier",
 "org": "University of Minnesota Extension",
-"town": "",
-"region": "Statewide",
-"place": ""
+"town": "Brainerd",
+"region": "central_lakes"
 },
 {
 "name": "John B.",
@@ -116,7 +115,7 @@
 "place": ""
 },
 {
-"name": "Neil",
+"name": "Neil Linscheid",
 "org": "University of Minnesota Extension",
 "town": "",
 "region": "Statewide",
@@ -233,9 +232,8 @@
 {
 "name": "Kathryn Leys",
 "org": "University of Minnesota Extension",
-"town": "",
-"region": "Statewide",
-"place": ""
+"town": "Marshall",
+"region": "prairielands"
 },
 {
 "name": "Kristin Anderson",
@@ -270,16 +268,14 @@
 {
 "name": "Aiden Opatz",
 "org": "University of Minnesota Extension",
-"town": "",
-"region": "Statewide",
-"place": ""
+"town": "Rochester",
+"region": "bluff_country"
 },
 {
 "name": "Fernando Quijano",
 "org": "University of Minnesota Extension",
-"town": "",
-"region": "Statewide",
-"place": ""
+"town": "Moorhead",
+"region": "red_river_valley"
 },
 {
 "name": "Reid Forgrave",
@@ -341,8 +337,8 @@
 "name": "Danielle Piraino",
 "org": "University of Minnesota Southeast Regional Sustainable Development Partnership",
 "town": "",
-"region": "Statewide",
-"place": ""
+"region": "bluff_country",
+"place": "Southeast Minnesota"
 },
 {
 "name": "Frances Fyten",

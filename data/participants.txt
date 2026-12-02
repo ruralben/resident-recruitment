@@ -5,4 +5,4 @@ Built by build/build_static.py. One duplicate merged (Michelle Landsverk / Lands
   org      organization (lightly cleaned)
   town     home town of the organization (Claude's assignment; blank for statewide or out-of-state)
   region   Explore Minnesota travel region id (see regions.json), or a group: Statewide, National, Beyond Minnesota, Researchers, Press, Other
-  place    state for out-of-state participants (Montana, South Dakota, Nebraska)
+  place    state for out-of-state participants (Montana, South Dakota, Nebraska), or an area label (e.g. "Southeast Minnesota") for someone tied to a travel region but no single town (no map pin)
