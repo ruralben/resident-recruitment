@@ -430,40 +430,54 @@ function icebreakersFor(date, round){
 }
 let AG = null, agDirty = false, agRound = 0, agIdeas = false;
 const agToText = a => a ? a.items.map(x => [[x.time, x.topic].filter(Boolean).join(' '), x.who ? '— ' + x.who : '', x.note ? '\n' + x.note : ''].filter(Boolean).join(' ')).join('\n') : '';
-function agLoad(date){ const a = agendaFor(date, ADATA.additions || []); AG = {meeting:date, text:agToText(a), saved:!!a}; agDirty = false; agRound = 0; agIdeas = !a; }
+/* a saved agenda opens read-only; a meeting without one opens ready to paste */
+function agLoad(date){ const a = agendaFor(date, ADATA.additions || []); AG = {meeting:date, text:agToText(a), saved:!!a, editing:!a}; agDirty = false; agRound = 0; agIdeas = !a; }
 function renderAgendaEditor(body){
   if (!AG) agLoad(iso(UPCOMING[0]));
-  const ideas = agIdeas ? icebreakersFor(AG.meeting, agRound) : [];
-  body.innerHTML = `<div class="form" style="max-width:none;grid-template-columns:minmax(0,1fr)">
+  const head = `<div class="form" style="max-width:none;grid-template-columns:minmax(0,1fr)">
       <div style="max-width:420px"><label for="ag-meet">Meeting</label><select id="ag-meet">${meetingOptions(AG.meeting)}</select></div></div>
-    <p class="count" style="margin:10px 0 6px">${AG.saved ? 'This meeting has an agenda.' : 'No agenda saved for this meeting yet.'} <a href="#meetings/${esc(AG.meeting)}">View the meeting page</a></p>
+    <p class="count" style="margin:10px 0 6px">${AG.saved ? (AG.editing ? 'Editing the saved agenda.' : 'Saved agenda.') : 'No agenda saved for this meeting yet.'} <a href="#meetings/${esc(AG.meeting)}">View the meeting page</a></p>`;
+  if (!AG.editing) {
+    body.innerHTML = head + `<div class="agtext">${AG.text.split('\n').filter(l => l.trim()).map(l => `<div>${esc(l)}</div>`).join('')}</div>
+      <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
+        <button type="button" class="btn maroon small" id="ag-edit">Edit agenda</button>
+        <button type="button" class="btn ghost small" id="ag-del">Delete agenda</button></div>`;
+    $('#ag-meet').addEventListener('change', e => { agLoad(e.target.value); renderAgendaEditor(body); });
+    $('#ag-edit').addEventListener('click', () => { AG.editing = true; agIdeas = false; renderAgendaEditor(body); const b = $('#ag-text'); if (b) b.focus(); });
+    $('#ag-del').addEventListener('click', async () => { if (!confirm(`Delete the agenda for ${fmtDate(AG.meeting)}?`)) return; if (await apost({action:'agenda', meeting:AG.meeting, items:[]})) { agLoad(AG.meeting); renderAgendaEditor(body); } });
+    return;
+  }
+  const ideas = agIdeas ? icebreakersFor(AG.meeting, agRound) : [];
+  body.innerHTML = head + `
     ${agIdeas ? `<div class="panel icebox"><div class="bar" style="margin:0 0 6px"><h3 style="margin:0">Icebreaker ideas for ${esc(shortDate(AG.meeting))}</h3><button type="button" class="btn ghost small" id="ag-more">Show different questions</button><button type="button" class="btn ghost small" id="ag-hide">Hide</button></div>
       ${ideas.length ? `<ul class="ice">${ideas.map((q, i) => `<li><span>${esc(q)}</span><button type="button" class="btn ghost small" data-ice="${i}">Add to agenda</button></li>`).join('')}</ul>` : '<p class="empty">You have used every icebreaker on the list. Ask Claude for more.</p>'}</div>`
       : `<p style="margin:0 0 8px"><button type="button" class="btn ghost small" id="ag-show">Icebreaker ideas</button></p>`}
     <div class="field" style="max-width:none"><textarea id="ag-text" class="agbox" spellcheck="true" placeholder="Paste the agenda here, one item per line.">${esc(AG.text)}</textarea></div>
     <p class="count" id="ag-count" style="margin:6px 0 0"></p>
     <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-      <button type="button" class="btn maroon small" id="ag-save">Save agenda</button>
-      ${AG.saved ? '<button type="button" class="btn ghost small" id="ag-del">Delete agenda</button>' : ''}</div>`;
+      <button type="button" class="btn maroon small" id="ag-save">Submit</button>
+      <button type="button" class="btn ghost small" id="ag-discard">Discard</button></div>`;
   const box = $('#ag-text'); addClear(box);
   const lines = () => box.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const count = () => { const ls = lines(), long = ls.filter(l => l.length > AG_MAX_LEN).length;
     $('#ag-count').textContent = `${ls.length} line${ls.length === 1 ? '' : 's'}` + (ls.length > AG_MAX_LINES ? ` · only ${AG_MAX_LINES} lines fit` : '') + (long ? ` · ${long} line${long === 1 ? ' is' : 's are'} over ${AG_MAX_LEN} characters` : ''); };
   box.addEventListener('input', () => { AG.text = box.value; agDirty = true; count(); }); count();
-  $('#ag-meet').addEventListener('change', e => { if (agDirty && !confirm('Leave this agenda without saving?')) { e.target.value = AG.meeting; return; } agLoad(e.target.value); renderAgendaEditor(body); });
+  $('#ag-meet').addEventListener('change', e => { if (agDirty && !confirm('Leave without submitting? Your changes will be discarded.')) { e.target.value = AG.meeting; return; } agLoad(e.target.value); renderAgendaEditor(body); });
   const more = $('#ag-more'); if (more) more.addEventListener('click', () => { agRound++; renderAgendaEditor(body); });
   const hide = $('#ag-hide'); if (hide) hide.addEventListener('click', () => { agIdeas = false; renderAgendaEditor(body); });
   const show = $('#ag-show'); if (show) show.addEventListener('click', () => { agIdeas = true; renderAgendaEditor(body); });
   body.querySelectorAll('[data-ice]').forEach(b => b.addEventListener('click', () => {
     const line = 'Icebreaker: ' + ideas[+b.dataset.ice];
-    AG.text = AG.text.trim() ? AG.text.replace(/\s*$/, '') + '\n' + line : line; agDirty = true; renderAgendaEditor(body); amsg('Added. Move it where you like, then Save.'); }));
+    AG.text = AG.text.trim() ? AG.text.replace(/\s*$/, '') + '\n' + line : line; agDirty = true; renderAgendaEditor(body); amsg('Added. Move it where you like, then Submit.'); }));
+  $('#ag-discard').addEventListener('click', () => {
+    if (agDirty && !confirm('Discard your changes?')) return;
+    agLoad(AG.meeting); renderAgendaEditor(body); amsg(AG.saved ? 'Changes discarded.' : ''); });
   $('#ag-save').addEventListener('click', async () => {
     const ls = lines();
-    if (!ls.length) { amsg('The box is empty. Paste the agenda, or use Delete agenda.'); return; }
-    if (ls.length > AG_MAX_LINES) { amsg(`That is ${ls.length} lines; ${AG_MAX_LINES} fit. Combine a few lines and save again.`); return; }
-    if (ls.some(l => l.length > AG_MAX_LEN)) { amsg(`Lines can be up to ${AG_MAX_LEN} characters. Split the long ones and save again.`); return; }
-    if (await apost({action:'agenda', meeting:AG.meeting, title:'', items:ls.map(topic => ({topic}))})) { agLoad(AG.meeting); renderAgendaEditor(body); } });
-  const del = $('#ag-del'); if (del) del.addEventListener('click', async () => { if (!confirm(`Delete the agenda for ${fmtDate(AG.meeting)}?`)) return; if (await apost({action:'agenda', meeting:AG.meeting, items:[]})) { agLoad(AG.meeting); renderAgendaEditor(body); } });
+    if (!ls.length) { amsg('The box is empty. Paste the agenda, or Discard.'); return; }
+    if (ls.length > AG_MAX_LINES) { amsg(`That is ${ls.length} lines; ${AG_MAX_LINES} fit. Combine a few lines and submit again.`); return; }
+    if (ls.some(l => l.length > AG_MAX_LEN)) { amsg(`Lines can be up to ${AG_MAX_LEN} characters. Split the long ones and submit again.`); return; }
+    if (await apost({action:'agenda', meeting:AG.meeting, title:'', items:ls.map(topic => ({topic}))})) { agLoad(AG.meeting); renderAgendaEditor(body); amsg('Agenda saved.'); } });
 }
 const unlock = () => { AKEY = $('#a-key').value.trim(); if (!AKEY) return; try { sessionStorage.setItem('rr-admin', AKEY); } catch (x) {} adminLoad(); };
 $('#a-unlock').addEventListener('click', unlock);
