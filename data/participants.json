@@ -108,11 +108,10 @@
 "region": "central_lakes"
 },
 {
-"name": "John B.",
+"name": "John Bennett",
 "org": "University of Minnesota Extension",
-"town": "",
-"region": "Statewide",
-"place": ""
+"town": "Duluth",
+"region": "lake_superior_north_shore"
 },
 {
 "name": "Neil Linscheid",
@@ -383,9 +382,8 @@
 {
 "name": "Guillermo Narvaez",
 "org": "University of Minnesota Extension",
-"town": "",
-"region": "Statewide",
-"place": ""
+"town": "Farmington",
+"region": "minneapolis_st_paul_metro"
 },
 {
 "name": "Padma Kannan",
