@@ -197,6 +197,16 @@ select{padding-right:12px;width:auto;max-width:100%}
 :root[data-theme="dark"] .totop{color:#2a0008}
 footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px solid var(--line)}
 .masked{-webkit-text-security:disc;text-security:disc}
+.agtext{max-width:760px;margin:0 0 6px;border-left:4px solid var(--gold);padding:4px 0 4px 14px}
+.agtext div{padding:3px 0}
+.agtext div.b{padding-left:18px;position:relative}.agtext div.b::before{content:"•";position:absolute;left:4px;color:var(--accent)}
+.agtext .who{color:var(--ink-3);font-size:15px}
+.agbox{min-height:280px!important;font-size:16px;line-height:1.5}
+.icebox{margin:0 0 12px}.icebox .bar{gap:8px}
+.ice{list-style:none;margin:0;padding:0}
+.ice li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--line)}
+.ice li:first-child{border-top:0}
+@media (max-width:600px){.ice li{flex-direction:column;align-items:flex-start}}
 .agenda{border-collapse:collapse;width:100%;max-width:760px;margin:0 0 6px}
 .agenda td{padding:7px 12px 7px 0;border-top:1px solid var(--line);vertical-align:top}
 .agenda tr:first-child td{border-top:0}
@@ -479,7 +489,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
 })();
 </script>
-<script src="config.js?v=20261202b"></script>
-<script src="app.js?v=20261202b"></script>
+<script src="config.js?v=20261202c"></script>
+<script src="app.js?v=20261202c"></script>
 </body>
 </html>

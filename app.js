@@ -190,7 +190,10 @@ function showMeeting(date){
     <h2>${esc(fmtDate(m.date))}</h2><p class="lede" style="margin-bottom:6px"><b>${esc(m.status === 'cancelled' ? 'No meeting' : m.title || '')}</b>${up ? ' · 11:00 am – 12:30 pm Central · <a href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Zoom</a>' : ''}</p>`;
   if (m.summary) h += `<p>${esc(m.summary)}</p>`;
   if (m.agenda) { const nUp = m.member.length + m.updates.length;
-    h += `<h4>Agenda${m.agenda.title ? ': ' + esc(m.agenda.title) : ''}</h4><table class="agenda"><tbody>${m.agenda.items.map(a => `<tr><td class="t">${esc(a.time)}</td><td><b>${esc(a.topic)}</b>${a.who ? ` <span class="who">· ${esc(a.who)}</span>` : ''}${/member update/i.test(a.topic) && nUp ? ` <span class="who">· ${nUp} shared below</span>` : ''}${a.note ? `<div class="n">${esc(a.note)}</div>` : ''}</td></tr>`).join('')}</tbody></table>`; }
+    const plain = m.agenda.items.every(a => !a.time && !a.who && !a.note);
+    if (plain) h += `<h4>Agenda${m.agenda.title ? ': ' + esc(m.agenda.title) : ''}</h4><div class="agtext">${m.agenda.items.map(a => { const t = String(a.topic || ''), b = /^[-*•]\s*/.test(t);
+      return `<div class="${b ? 'b' : ''}">${esc(b ? t.replace(/^[-*•]\s*/, '') : t)}${/member update/i.test(t) && nUp ? ` <span class="who">· ${nUp} shared below</span>` : ''}</div>`; }).join('')}</div>`;
+    else h += `<h4>Agenda${m.agenda.title ? ': ' + esc(m.agenda.title) : ''}</h4><table class="agenda"><tbody>${m.agenda.items.map(a => `<tr><td class="t">${esc(a.time)}</td><td><b>${esc(a.topic)}</b>${a.who ? ` <span class="who">· ${esc(a.who)}</span>` : ''}${/member update/i.test(a.topic) && nUp ? ` <span class="who">· ${nUp} shared below</span>` : ''}${a.note ? `<div class="n">${esc(a.note)}</div>` : ''}</td></tr>`).join('')}</tbody></table>`; }
   if (m.attendees && m.attendees.length) h += `<p class="att"><b>Attended (${m.attendees.length}):</b> ${esc(m.attendees.join(', '))}</p>`;
   if (m.updates.length) h += `<h4>Updates</h4><ul>${m.updates.map(u => `<li><span class="who">${esc(u.who)}</span>${u.org ? ` <span class="org">(${esc(u.org)})</span>` : ''}: ${esc(u.text)}${u.link ? ' ' + link(u.link, 'Link') : ''}${u.added ? ' <span class="tag up">added</span>' : ''}</li>`).join('')}</ul>`;
   if (m.member.length) h += `<h4>Member updates${up ? ' <span class="count" style="font-weight:400">· refreshes every minute</span>' : ''}</h4><ul>${m.member.map(u => `<li><span class="who">${esc(u.name)}</span>${u.org ? ` <span class="org">(${esc(u.org)}${u.town ? ', ' + esc(u.town) : ''})</span>` : ''}: ${esc(u.text)}${u.link ? ' ' + link(u.link, 'Link') : ''}</li>`).join('')}</ul>`;
@@ -371,49 +374,95 @@ function adminRender(){
     body.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => apost({action:'remove', id:b.dataset.id})));
   }
 }
-/* ---------- agenda editor (admin) ---------- */
-let AG = null, agDirty = false;
-const AG_TEMPLATE = () => [
-  {time:'11:00', topic:'Welcome and introductions', who:'Ben Winchester', note:''},
-  {time:'11:10', topic:'Member updates', who:'Everyone', note:'Round robin: what is your community working on?'},
-  {time:'11:45', topic:'Featured topic', who:'', note:''},
-  {time:'12:15', topic:'Resources and links to share', who:'', note:''},
-  {time:'12:25', topic:'Wrap-up and next meeting', who:'Ben Winchester', note:''}];
-function agLoad(date){ const a = agendaFor(date, ADATA.additions || []); AG = {meeting:date, title: a ? a.title : '', items: a ? a.items.map(x => ({time:x.time || '', topic:x.topic || '', who:x.who || '', note:x.note || ''})) : [], saved: !!a}; agDirty = false; }
+/* ---------- agenda editor (admin): one box to paste the agenda into ---------- */
+/* Stored through the script's 'agenda' action as one item per line (up to 30 lines, 200 characters each). */
+const AG_MAX_LINES = 30, AG_MAX_LEN = 200;
+/* Icebreakers: Minnesota-themed or reflective. s = season they suit (w winter, p spring, u summer, f fall); none = any time. */
+const ICEBREAKERS = [
+  {q:'What’s your go-to hotdish, and who taught you to make it?'},
+  {q:'Which Minnesota lake, trail or small town would you send a newcomer to first?'},
+  {q:'Lefse, wild rice soup or bars: which would you bring to welcome a new neighbor?'},
+  {q:'What’s the best “Minnesota nice” moment you’ve seen a newcomer experience?'},
+  {q:'What’s your favorite thing about winter in your town? (There has to be one.)', s:'w'},
+  {q:'If your town had its own State Fair food on a stick, what would it be?', s:'u'},
+  {q:'What’s the most Minnesotan thing you did this past month?'},
+  {q:'Which local festival or event would you take a visitor to first, and why?'},
+  {q:'What’s a hidden gem in your region that even longtime residents miss?'},
+  {q:'Up north, out west or down south: where did you grow up, and what brought you here?'},
+  {q:'Duck, duck, gray duck: what’s one Minnesota quirk you had to explain to a newcomer?'},
+  {q:'What does your town do especially well when the snow flies?', s:'w'},
+  {q:'What season is your community at its best, and how do you show it off to newcomers?'},
+  {q:'Which fall tradition in your area should every newcomer try once?', s:'f'},
+  {q:'What’s your favorite spot to watch the leaves turn in your region?', s:'f'},
+  {q:'What’s the first sign of spring in your town?', s:'p'},
+  {q:'Where would you take a newcomer on a perfect summer evening?', s:'u'},
+  {q:'What winter tradition in your community do newcomers end up loving?', s:'w'},
+  {q:'Think of your first week where you live now. Who made you feel welcome, and how?'},
+  {q:'What’s one small welcoming gesture that made a big difference for someone you know?'},
+  {q:'What do you wish someone had told you when you moved to your community?'},
+  {q:'What’s one thing a newcomer taught your community recently?'},
+  {q:'What’s a recent win, big or small, in your recruitment or welcoming work?'},
+  {q:'What question do you hear most from people thinking about moving to your area?'},
+  {q:'If you had one extra hour a week for this work, what would you do with it?'},
+  {q:'What’s one idea you borrowed from another community that worked?'},
+  {q:'What story do you tell about your town that makes people want to stay?'},
+  {q:'What surprised you most about the people moving to your area this year?'},
+  {q:'Who’s a newcomer in your community doing something great?'},
+  {q:'What would your community’s welcome basket include if money were no object?'},
+  {q:'Describe your town in three words a newcomer would use.'},
+  {q:'What’s one barrier to staying in your community you’d fix tomorrow if you could?'},
+  {q:'What book, podcast or article changed how you think about rural places?'},
+  {q:'Where’s the best seat in your town to watch the world go by?'},
+  {q:'Boomerangs or brand-new residents: who’s moving to your area lately, and why?'},
+  {q:'What’s the best advice about small-town life you’ve ever been given?'},
+  {q:'What are you looking forward to this season, at work or at home?'},
+  {q:'What’s a place in your town that feels like a living room for the community?'}
+];
+const seasonOf = d => { const m = +String(d).slice(5, 7); return [12,1,2,3].includes(m) ? 'w' : [4,5].includes(m) ? 'p' : [6,7,8].includes(m) ? 'u' : 'f'; };
+/* five suggestions for a meeting: skips questions already used in saved agendas, puts in-season ones first, changes with "Show different questions" */
+function icebreakersFor(date, round){
+  const used = (ADATA.additions || []).filter(a => a.type === 'agenda').map(a => String(a.text || '')).join(' ');
+  const season = seasonOf(date), pool = ICEBREAKERS.filter(x => !used.includes(x.q) && (!x.s || x.s === season));
+  let seed = [...String(date)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) + round * 9973;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const shuffled = pool.map(x => [rnd() - (x.s ? .35 : 0), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  return shuffled.slice(0, 5).map(x => x.q);
+}
+let AG = null, agDirty = false, agRound = 0, agIdeas = false;
+const agToText = a => a ? a.items.map(x => [[x.time, x.topic].filter(Boolean).join(' '), x.who ? '— ' + x.who : '', x.note ? '\n' + x.note : ''].filter(Boolean).join(' ')).join('\n') : '';
+function agLoad(date){ const a = agendaFor(date, ADATA.additions || []); AG = {meeting:date, text:agToText(a), saved:!!a}; agDirty = false; agRound = 0; agIdeas = !a; }
 function renderAgendaEditor(body){
   if (!AG) agLoad(iso(UPCOMING[0]));
-  const f = (i, k, ph, cls) => `<div class="field ${cls || ''}"><input type="text" data-i="${i}" data-k="${k}" value="${esc(AG.items[i][k])}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"></div>`;
-  body.innerHTML = `<div class="form" style="max-width:none">
-      <div><label for="ag-meet">Meeting</label><select id="ag-meet">${meetingOptions(AG.meeting)}</select></div>
-      <div><label for="ag-title">Theme (optional)</label><div class="field" style="max-width:none"><input id="ag-title" type="text" maxlength="200" autocomplete="off" value="${esc(AG.title)}" placeholder="e.g. Welcoming new residents in winter"></div></div></div>
-    <p class="count" style="margin:10px 0 4px">${AG.saved ? 'This meeting has an agenda.' : 'No agenda saved for this meeting yet.'} ${AG.items.length ? '' : 'Start from the standard agenda, copy the last one, or add items.'} <a href="#meetings/${esc(AG.meeting)}">View the meeting page</a></p>
-    <div id="ag-rows">${AG.items.map((x, i) => `<div class="agrow">${f(i, 'time', 'Time', 'tm')}${f(i, 'topic', 'Topic')}${f(i, 'who', 'Who leads')}
-        <div class="ctl"><button type="button" class="btn ghost small" data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button type="button" class="btn ghost small" data-mv="${i}" data-d="1" ${i < AG.items.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button type="button" class="btn ghost small" data-del="${i}" aria-label="Remove item">✕</button></div>
-        ${f(i, 'note', 'Note (optional)', 'nt')}</div>`).join('')}</div>
+  const ideas = agIdeas ? icebreakersFor(AG.meeting, agRound) : [];
+  body.innerHTML = `<div class="form" style="max-width:none;grid-template-columns:minmax(0,1fr)">
+      <div style="max-width:420px"><label for="ag-meet">Meeting</label><select id="ag-meet">${meetingOptions(AG.meeting)}</select></div></div>
+    <p class="count" style="margin:10px 0 6px">${AG.saved ? 'This meeting has an agenda.' : 'No agenda saved for this meeting yet.'} <a href="#meetings/${esc(AG.meeting)}">View the meeting page</a></p>
+    ${agIdeas ? `<div class="panel icebox"><div class="bar" style="margin:0 0 6px"><h3 style="margin:0">Icebreaker ideas for ${esc(shortDate(AG.meeting))}</h3><button type="button" class="btn ghost small" id="ag-more">Show different questions</button><button type="button" class="btn ghost small" id="ag-hide">Hide</button></div>
+      ${ideas.length ? `<ul class="ice">${ideas.map((q, i) => `<li><span>${esc(q)}</span><button type="button" class="btn ghost small" data-ice="${i}">Add to agenda</button></li>`).join('')}</ul>` : '<p class="empty">You have used every icebreaker on the list. Ask Claude for more.</p>'}</div>`
+      : `<p style="margin:0 0 8px"><button type="button" class="btn ghost small" id="ag-show">Icebreaker ideas</button></p>`}
+    <div class="field" style="max-width:none"><textarea id="ag-text" class="agbox" spellcheck="true" placeholder="Paste the agenda here, one item per line.">${esc(AG.text)}</textarea></div>
+    <p class="count" id="ag-count" style="margin:6px 0 0"></p>
     <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-      <button type="button" class="btn ghost small" id="ag-add">+ Add item</button>
-      <button type="button" class="btn ghost small" id="ag-std">Use the standard agenda</button>
-      <button type="button" class="btn ghost small" id="ag-copy">Copy the previous agenda</button>
       <button type="button" class="btn maroon small" id="ag-save">Save agenda</button>
       ${AG.saved ? '<button type="button" class="btn ghost small" id="ag-del">Delete agenda</button>' : ''}</div>`;
-  body.querySelectorAll('.field input').forEach(addClear);
-  body.querySelectorAll('#ag-rows input').forEach(inp => inp.addEventListener('input', () => { AG.items[+inp.dataset.i][inp.dataset.k] = inp.value; agDirty = true; }));
-  $('#ag-title').addEventListener('input', e => { AG.title = e.target.value; agDirty = true; });
+  const box = $('#ag-text'); addClear(box);
+  const lines = () => box.value.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const count = () => { const ls = lines(), long = ls.filter(l => l.length > AG_MAX_LEN).length;
+    $('#ag-count').textContent = `${ls.length} line${ls.length === 1 ? '' : 's'}` + (ls.length > AG_MAX_LINES ? ` · only ${AG_MAX_LINES} lines fit` : '') + (long ? ` · ${long} line${long === 1 ? ' is' : 's are'} over ${AG_MAX_LEN} characters` : ''); };
+  box.addEventListener('input', () => { AG.text = box.value; agDirty = true; count(); }); count();
   $('#ag-meet').addEventListener('change', e => { if (agDirty && !confirm('Leave this agenda without saving?')) { e.target.value = AG.meeting; return; } agLoad(e.target.value); renderAgendaEditor(body); });
-  const redo = () => { agDirty = true; renderAgendaEditor(body); };
-  body.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.mv, j = i + +b.dataset.d; [AG.items[i], AG.items[j]] = [AG.items[j], AG.items[i]]; redo(); }));
-  body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { AG.items.splice(+b.dataset.del, 1); redo(); }));
-  $('#ag-add').addEventListener('click', () => { AG.items.push({time:'', topic:'', who:'', note:''}); redo(); const ins = body.querySelectorAll('#ag-rows .agrow:last-child input'); if (ins[0]) ins[0].focus(); });
-  $('#ag-std').addEventListener('click', () => { if (AG.items.length && !confirm('Replace these items with the standard agenda?')) return; AG.items = AG_TEMPLATE(); redo(); });
-  $('#ag-copy').addEventListener('click', () => {
-    const prev = [...new Set((ADATA.additions || []).filter(a => a.type === 'agenda' && a.meeting < AG.meeting).map(a => a.meeting))].sort().pop();
-    if (!prev) { amsg('No earlier agenda to copy.'); return; }
-    if (AG.items.length && !confirm(`Replace these items with the ${fmtDate(prev)} agenda?`)) return;
-    AG.items = agendaFor(prev, ADATA.additions).items.map(x => ({time:x.time || '', topic:x.topic || '', who:x.who || '', note:x.note || ''})); amsg(`Copied from ${fmtDate(prev)}. Save to keep it.`); redo(); });
+  const more = $('#ag-more'); if (more) more.addEventListener('click', () => { agRound++; renderAgendaEditor(body); });
+  const hide = $('#ag-hide'); if (hide) hide.addEventListener('click', () => { agIdeas = false; renderAgendaEditor(body); });
+  const show = $('#ag-show'); if (show) show.addEventListener('click', () => { agIdeas = true; renderAgendaEditor(body); });
+  body.querySelectorAll('[data-ice]').forEach(b => b.addEventListener('click', () => {
+    const line = 'Icebreaker: ' + ideas[+b.dataset.ice];
+    AG.text = AG.text.trim() ? AG.text.replace(/\s*$/, '') + '\n' + line : line; agDirty = true; renderAgendaEditor(body); amsg('Added. Move it where you like, then Save.'); }));
   $('#ag-save').addEventListener('click', async () => {
-    const items = AG.items.filter(x => x.topic.trim() || x.who.trim() || x.note.trim());
-    if (!items.length) { amsg('Add at least one item, or use Delete agenda.'); return; }
-    if (await apost({action:'agenda', meeting:AG.meeting, title:AG.title, items})) { agLoad(AG.meeting); renderAgendaEditor(body); } });
+    const ls = lines();
+    if (!ls.length) { amsg('The box is empty. Paste the agenda, or use Delete agenda.'); return; }
+    if (ls.length > AG_MAX_LINES) { amsg(`That is ${ls.length} lines; ${AG_MAX_LINES} fit. Combine a few lines and save again.`); return; }
+    if (ls.some(l => l.length > AG_MAX_LEN)) { amsg(`Lines can be up to ${AG_MAX_LEN} characters. Split the long ones and save again.`); return; }
+    if (await apost({action:'agenda', meeting:AG.meeting, title:'', items:ls.map(topic => ({topic}))})) { agLoad(AG.meeting); renderAgendaEditor(body); } });
   const del = $('#ag-del'); if (del) del.addEventListener('click', async () => { if (!confirm(`Delete the agenda for ${fmtDate(AG.meeting)}?`)) return; if (await apost({action:'agenda', meeting:AG.meeting, items:[]})) { agLoad(AG.meeting); renderAgendaEditor(body); } });
 }
 const unlock = () => { AKEY = $('#a-key').value.trim(); if (!AKEY) return; try { sessionStorage.setItem('rr-admin', AKEY); } catch (x) {} adminLoad(); };
