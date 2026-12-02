@@ -364,7 +364,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
     <h2>Admin</h2>
     <div id="a-login" class="panel" style="max-width:520px">
       <p style="margin:0 0 10px">Enter your admin key. It stays only in this browser tab.</p>
-      <form id="a-login-form" class="bar" style="margin:0"><div class="field"><input id="a-key" type="password" autocomplete="current-password" aria-label="Admin key"></div><button class="btn maroon" type="submit">Unlock</button></form>
+      <form id="a-login-form" class="bar" style="margin:0"><input type="text" name="username" value="Resident Recruitment admin" autocomplete="username" aria-hidden="true" tabindex="-1" style="position:absolute;left:-9999px;width:1px;height:1px"><div class="field"><input id="a-key" type="password" autocomplete="current-password" aria-label="Admin key"></div><button class="btn maroon" type="submit">Unlock</button></form>
       <p class="msg" id="a-login-msg"></p>
     </div>
     <div id="a-main" hidden>
@@ -390,7 +390,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
 })();
 </script>
-<script src="config.js?v=20261201c"></script>
-<script src="app.js?v=20261201c"></script>
+<script src="config.js?v=20261201d"></script>
+<script src="app.js?v=20261201d"></script>
 </body>
 </html>

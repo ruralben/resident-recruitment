@@ -259,7 +259,7 @@ try { AKEY = sessionStorage.getItem('rr-admin') || ''; } catch (e) {}
 const amsg = t => { $('#a-msg').textContent = t || ''; };
 async function adminLoad(){
   if (!API) { $('#a-login-msg').textContent = 'The Google Apps Script address is not set yet (site/config.js).'; return; }
-  try { const r = await fetch(`${API}?action=admin&key=${encodeURIComponent(AKEY)}`).then(r => r.json());
+  try { const r = fixDates(await fetch(`${API}?action=admin&key=${encodeURIComponent(AKEY)}`).then(r => r.json()));
     if (!r.ok) throw new Error(r.error);
     ADATA = r; $('#a-login').hidden = true; $('#a-main').hidden = false; adminRender();
   } catch (e) { AKEY = ''; try { sessionStorage.removeItem('rr-admin'); } catch (x) {} $('#a-login').hidden = false; $('#a-main').hidden = true; $('#a-login-msg').textContent = 'That key did not work.'; }
@@ -322,8 +322,10 @@ $('#a-lock').addEventListener('click', () => { AKEY = ''; ADATA = null; try { se
 
 /* ---------- load ---------- */
 function renderAll(){ buildMeetings(); renderHome(); setupLinkFilters(); renderLinks(); renderFiles(); renderPeople(); drawMap(); setupShare(); route(); }
+/* Google Sheets can turn a meeting date into a date-time (2026-12-08T06:00:00.000Z, midnight Central); keep just the day */
+const fixDates = r => { [...(r.updates || []), ...(r.additions || [])].forEach(x => { const s = String(x.meeting || ''); if (/^\d{4}-\d{2}-\d{2}T/.test(s)) x.meeting = s.slice(0, 10); }); return r; };
 async function fetchLive(){
-  const r = await fetch(`${API}?action=public&t=${Date.now()}`).then(r => r.json());
+  const r = fixDates(await fetch(`${API}?action=public&t=${Date.now()}`).then(r => r.json()));
   if (!r.ok) return false;
   const next = {updates:r.updates || [], additions:r.additions || []}, changed = JSON.stringify(next) !== JSON.stringify(LIVE);
   LIVE = next; return changed;
