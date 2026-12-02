@@ -351,9 +351,12 @@ function adminRender(){
       c.querySelector('[data-act=save]').addEventListener('click', () => apost({action:'edit', id, text:c.querySelector('textarea').value, meeting:meet()}));
     });
   } else if (aTab === 'add') {
+    const last = (MEET.find(m => m.date < today() && m.date.length > 7) || {}).date, addDates = [last, ...UPCOMING.slice(0, 4).map(iso)].filter(Boolean);
+    if (!addMeet) addMeet = iso(UPCOMING[0]);
+    const nAdd = d => (ADATA.additions || []).filter(a => a.meeting === d && a.type !== 'agenda').length;
     body.innerHTML = `<form class="form" id="a-add" novalidate>
-      <div><label for="a-meet">Meeting date</label><select id="a-meet">${meetingOptions(curMeeting || (MEET.find(m => m.date <= today()) || {}).date)}<option value="new">Another date…</option></select></div>
-      <div><label for="a-new">Other date (YYYY-MM-DD)</label><div class="field"><input id="a-new" type="text" placeholder="2027-01-12" maxlength="10"></div></div>
+      <div class="wide"><label>Meeting</label>${calTiles(addDates, addOther ? '' : addMeet, d => d === last ? 'Last meeting' : nAdd(d) ? nAdd(d) + ' added' : '', {on: addOther})}</div>
+      <div class="wide" ${addOther ? '' : 'hidden'}><label for="a-new">Other date (YYYY-MM-DD)</label><div class="field"><input id="a-new" type="text" placeholder="2027-01-12" maxlength="10"></div></div>
       <div><label for="a-type">What are you adding?</label><select id="a-type"><option value="update">Member update</option><option value="link">Link or article</option><option value="file">File (link to Drive or web)</option><option value="note">Discussion note</option><option value="meeting">Meeting title and summary</option></select></div>
       <div><label for="a-title">Title</label><div class="field"><input id="a-title" type="text" maxlength="200"></div></div>
       <div><label for="a-who">Who</label><div class="field"><input id="a-who" type="text" maxlength="80"></div></div>
@@ -362,8 +365,11 @@ function adminRender(){
       <div class="wide"><label for="a-text">Text</label><div class="field"><textarea id="a-text" maxlength="4000"></textarea></div></div>
       <div class="wide"><button class="btn maroon" type="submit">Add to the meeting record</button></div></form>`;
     body.querySelectorAll('.field input, .field textarea').forEach(addClear);
+    onTiles(body, d => { addOther = d === 'other'; if (!addOther) addMeet = d;
+      body.querySelectorAll('.caltile').forEach(b => b.setAttribute('aria-pressed', String(addOther ? b.dataset.d === 'other' : b.dataset.d === addMeet)));
+      $('#a-new').closest('.wide').hidden = !addOther; if (addOther) $('#a-new').focus(); });
     $('#a-add').addEventListener('submit', e => { e.preventDefault();
-      const meeting = $('#a-meet').value === 'new' ? $('#a-new').value.trim() : $('#a-meet').value;
+      const meeting = addOther ? $('#a-new').value.trim() : addMeet;
       if (!/^\d{4}-\d{2}(-\d{2})?$/.test(meeting)) { amsg('Pick a meeting or type a date like 2027-01-12.'); return; }
       apost({action:'add', meeting, type:$('#a-type').value, title:$('#a-title').value, url:$('#a-url').value, who:$('#a-who').value, org:$('#a-org').value, text:$('#a-text').value}); });
   } else if (aTab === 'agenda') {
@@ -374,6 +380,14 @@ function adminRender(){
     body.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => apost({action:'remove', id:b.dataset.id})));
   }
 }
+/* ---------- calendar tiles for picking a meeting in the admin panel ---------- */
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function calTiles(dates, sel, status, other){
+  return `<div class="caltiles" role="group" aria-label="Meetings">${dates.map(d => { const p = d.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]);
+    return `<button type="button" class="caltile" data-d="${esc(d)}" aria-pressed="${d === sel}" aria-label="${esc(fmtDate(d))}"><span class="mo">${MON[p[1] - 1].slice(0, 3).toUpperCase()} ${p[0]}</span><span class="dy">${p[2]}</span><span class="wk">${d === today() ? 'Today' : WD[dt.getDay()]}</span><span class="st">${status ? status(d) : ''}</span></button>`; }).join('')}${other ? `<button type="button" class="caltile other" data-d="other" aria-pressed="${other.on}"><span class="mo">OTHER</span><span class="dy">…</span><span class="wk">date</span><span class="st"></span></button>` : ''}</div>`;
+}
+const onTiles = (root, fn) => root.querySelectorAll('.caltile').forEach(b => b.addEventListener('click', () => fn(b.dataset.d)));
+let addMeet = '', addOther = false;
 /* ---------- agenda editor (admin): one box to paste the agenda into ---------- */
 /* Stored through the script's 'agenda' action as one item per line (up to 30 lines, 200 characters each). */
 const AG_MAX_LINES = 30, AG_MAX_LEN = 200;
@@ -435,14 +449,14 @@ function agLoad(date){ const a = agendaFor(date, ADATA.additions || []); AG = {m
 function renderAgendaEditor(body){
   if (!AG) agLoad(iso(UPCOMING[0]));
   const head = `<div class="form" style="max-width:none;grid-template-columns:minmax(0,1fr)">
-      <div style="max-width:420px"><label for="ag-meet">Meeting</label><select id="ag-meet">${meetingOptions(AG.meeting)}</select></div></div>
+      <div><label>Meeting</label>${calTiles(UPCOMING.slice(0, 6).map(iso), AG.meeting, d => agendaFor(d, ADATA.additions || []) ? '✓ Agenda' : 'No agenda')}</div></div>
     <p class="count" style="margin:10px 0 6px">${AG.saved ? (AG.editing ? 'Editing the saved agenda.' : 'Saved agenda.') : 'No agenda saved for this meeting yet.'} <a href="#meetings/${esc(AG.meeting)}">View the meeting page</a></p>`;
   if (!AG.editing) {
     body.innerHTML = head + `<div class="agtext">${AG.text.split('\n').filter(l => l.trim()).map(l => `<div>${esc(l)}</div>`).join('')}</div>
       <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px">
         <button type="button" class="btn maroon small" id="ag-edit">Edit agenda</button>
         <button type="button" class="btn ghost small" id="ag-del">Delete agenda</button></div>`;
-    $('#ag-meet').addEventListener('change', e => { agLoad(e.target.value); renderAgendaEditor(body); });
+    onTiles(body, d => { agLoad(d); renderAgendaEditor(body); });
     $('#ag-edit').addEventListener('click', () => { AG.editing = true; agIdeas = false; renderAgendaEditor(body); const b = $('#ag-text'); if (b) b.focus(); });
     $('#ag-del').addEventListener('click', async () => { if (!confirm(`Delete the agenda for ${fmtDate(AG.meeting)}?`)) return; if (await apost({action:'agenda', meeting:AG.meeting, items:[]})) { agLoad(AG.meeting); renderAgendaEditor(body); } });
     return;
@@ -462,7 +476,7 @@ function renderAgendaEditor(body){
   const count = () => { const ls = lines(), long = ls.filter(l => l.length > AG_MAX_LEN).length;
     $('#ag-count').textContent = `${ls.length} line${ls.length === 1 ? '' : 's'}` + (ls.length > AG_MAX_LINES ? ` · only ${AG_MAX_LINES} lines fit` : '') + (long ? ` · ${long} line${long === 1 ? ' is' : 's are'} over ${AG_MAX_LEN} characters` : ''); };
   box.addEventListener('input', () => { AG.text = box.value; agDirty = true; count(); }); count();
-  $('#ag-meet').addEventListener('change', e => { if (agDirty && !confirm('Leave without submitting? Your changes will be discarded.')) { e.target.value = AG.meeting; return; } agLoad(e.target.value); renderAgendaEditor(body); });
+  onTiles(body, d => { if (d === AG.meeting) return; if (agDirty && !confirm('Leave without submitting? Your changes will be discarded.')) return; agLoad(d); renderAgendaEditor(body); });
   const more = $('#ag-more'); if (more) more.addEventListener('click', () => { agRound++; renderAgendaEditor(body); });
   const hide = $('#ag-hide'); if (hide) hide.addEventListener('click', () => { agIdeas = false; renderAgendaEditor(body); });
   const show = $('#ag-show'); if (show) show.addEventListener('click', () => { agIdeas = true; renderAgendaEditor(body); });
