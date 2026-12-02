@@ -333,21 +333,24 @@ function meetingOptions(sel){ return MEET.map(m => `<option value="${esc(m.date)
 function adminRender(){
   if (!ADATA) return;
   const ups = ADATA.updates || [], by = s => ups.filter(u => (u.status || 'pending') === s);
-  const tabs = [['approved', `On the site (${by('approved').length})`], ['minuted', `In minutes (${by('minuted').length})`], ['agenda', 'Agenda'], ['add', 'Add to a meeting'], ['added', `Added items (${(ADATA.additions || []).filter(a => a.type !== 'agenda').length})`], ['rejected', `Hidden (${by('rejected').length})`], ...(by('pending').length ? [['pending', `Held (${by('pending').length})`]] : [])];
+  if (aTab === 'minuted') aTab = 'approved';
+  const tabs = [['approved', `New updates (${by('approved').length})`], ['agenda', 'Agenda'], ['add', 'Add to a meeting'], ['added', `Added items (${(ADATA.additions || []).filter(a => a.type !== 'agenda').length})`], ['rejected', `Hidden (${by('rejected').length})`], ...(by('pending').length ? [['pending', `Held (${by('pending').length})`]] : [])];
   $('#a-tabs').innerHTML = tabs.map(([k, t]) => `<button type="button" class="chip ${k === aTab ? 'on' : ''}" data-k="${k}">${esc(t)}</button>`).join('');
   $('#a-tabs').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { aTab = b.dataset.k; adminRender(); }));
   const body = $('#a-body');
-  if (['pending','approved','minuted','rejected'].includes(aTab)) {
-    const list = by(aTab);
-    body.innerHTML = list.length ? list.map(u => `<div class="acard" data-id="${esc(u.id)}">
+  if (['pending','approved','rejected'].includes(aTab)) {
+    const st = aTab, card = (u, s) => `<div class="acard" data-id="${esc(u.id)}">
       <div><b>${esc(u.name)}</b>${u.org ? ', ' + esc(u.org) : ''}${u.town ? ' · ' + esc(u.town) : ''} <span class="count">· sent ${esc(String(u.submitted).slice(0, 10))}${u.email ? ' · ' + esc(u.email) : ''}</span></div>
       <textarea aria-label="Update text">${esc(u.text)}</textarea>${u.link ? `<div class="count">Link: ${esc(u.link)}</div>` : ''}
       <div class="row"><label class="count">Meeting <select class="a-meet">${meetingOptions(u.meeting)}</select></label>
-        ${aTab !== 'approved' ? '<button class="btn small" data-s="approved">Show on site</button>' : ''}
-        ${aTab !== 'minuted' ? '<button class="btn small maroon" data-s="minuted">Add to minutes</button>' : ''}
+        ${s === 'minuted' ? '<button class="btn ghost small" data-s="approved">Remove from minutes</button>' : s !== 'approved' ? '<button class="btn small" data-s="approved">Show on site</button>' : ''}
+        ${s !== 'minuted' ? '<button class="btn small maroon" data-s="minuted">Add to minutes</button>' : ''}
         <button class="btn ghost small" data-act="save">Save edits</button>
-        ${aTab !== 'rejected' ? '<button class="btn ghost small" data-s="rejected">Hide</button>' : ''}
-      </div></div>`).join('') : '<p class="empty">Nothing here.</p>';
+        ${s !== 'rejected' ? '<button class="btn ghost small" data-s="rejected">Hide</button>' : ''}
+      </div></div>`;
+    const list = by(st), done = st === 'approved' ? by('minuted').sort((a, b) => String(b.meeting).localeCompare(String(a.meeting))) : [];
+    body.innerHTML = (list.length ? list.map(u => card(u, st)).join('') : `<p class="empty">${st === 'approved' ? 'No new updates to review.' : 'Nothing here.'}</p>`)
+      + (done.length ? `<details class="apprv"><summary>Approved, in the minutes (${done.length})</summary>${done.map(u => `<details class="apone"><summary><span class="d">${esc(fmtDate(u.meeting))}</span> · <b>${esc(u.name)}</b>${u.org ? ', ' + esc(u.org) : ''}</summary>${card(u, 'minuted')}</details>`).join('')}</details>` : '');
     body.querySelectorAll('.acard').forEach(c => {
       const id = c.dataset.id, meet = () => c.querySelector('.a-meet').value;
       c.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', async () => { await apost({action:'edit', id, text:c.querySelector('textarea').value, meeting:meet()}); await apost({action:'status', id, status:b.dataset.s, meeting:meet()}); }));

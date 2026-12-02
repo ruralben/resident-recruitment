@@ -190,6 +190,13 @@ select{padding-right:12px;width:auto;max-width:100%}
 
 /* admin */
 .acard{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.apprv{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.apprv>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:4px 0}
+.apone{border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--surface)}
+.apone>summary{cursor:pointer;padding:8px 12px;font-size:15px}
+.apone>summary .d{color:var(--ink-3)}
+.apone[open]>summary{border-bottom:1px solid var(--line)}
+.apone .acard{border:0;margin:0}
 .acard .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .acard textarea{width:100%;font:inherit;font-size:15px;border:1px solid var(--line-2);border-radius:8px;padding:8px;background:var(--bg);color:var(--ink);min-height:70px}
 
@@ -498,7 +505,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
 })();
 </script>
-<script src="config.js?v=20261202i"></script>
-<script src="app.js?v=20261202i"></script>
+<script src="config.js?v=20261202j"></script>
+<script src="app.js?v=20261202j"></script>
 </body>
 </html>
