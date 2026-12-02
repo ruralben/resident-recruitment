@@ -57,14 +57,14 @@ body:not(.home) .pano{height:46px}
 .nav a{color:#f3f6ec;text-decoration:none;font-weight:600;padding:12px 12px 9px;white-space:nowrap;border-bottom:3px solid transparent}
 .nav a:hover{color:#fff;border-bottom-color:rgba(255,204,51,.5)}
 .nav a.on{color:#fff;border-bottom-color:var(--gold)}
-.nav a.cta{margin-left:auto;background:var(--gold);color:#2b1d00;border-radius:999px;padding:6px 14px;border:0}
+.nav a.cta{margin-left:auto;background:var(--gold);color:var(--btn-ink);border-radius:999px;padding:6px 14px;border:0}
 main{padding-block:26px 60px}
 .view{animation:fade .18s ease}
 @keyframes fade{from{opacity:.4}to{opacity:1}}
 
 /* shared bits */
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;background:var(--gold);color:#2b1d00;font:inherit;font-weight:700;text-decoration:none;border:0;cursor:pointer}
-.btn:hover{filter:brightness(1.05);color:#2b1d00}
+.btn:hover{filter:brightness(1.05);color:var(--btn-ink)}
 .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line-2);font-weight:600}
 .btn.small{min-height:36px;padding:0 12px;font-size:15px}
 .btn.maroon{background:var(--accent);color:#fff}
@@ -149,7 +149,7 @@ select{padding-right:12px;width:auto;max-width:100%}
 #map .cnt{font:700 8.5px "Source Sans 3",sans-serif;fill:#fff;pointer-events:none}
 .regions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media (max-width:460px){.regions{grid-template-columns:minmax(0,1fr)}}
-.reg{display:grid;grid-template-columns:16px minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer}
+.reg{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 11px;cursor:pointer}
 .reg:hover,.reg.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
 .reg i{width:16px;height:16px;border-radius:4px;margin-top:3px}
 .reg b{display:block;line-height:1.25}
@@ -211,7 +211,73 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
 .agrow .ctl{display:flex;gap:4px}
 .agrow .ctl .btn{min-width:36px;padding:0 8px}
 @media (max-width:640px){.agrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.agrow .field:nth-child(2),.agrow .nt{grid-column:1/-1}}
+
+/* ---------- site themes (dropdown beside the light/dark toggle). Light stays on the bare selector, dark on [data-theme="dark"]. ---------- */
+:root{--btn-ink:#2b1d00}
+/* North Star: Minnesota's 2024 state flag (night-sky blue #002D5D, lake blue #52C9E8, white North Star) */
+:root[data-skin="northstar"]{
+  --bg:#f6fafc; --surface:#ffffff; --ink:#0d1c2c; --ink-2:#3c5266; --ink-3:#6a7f91; --line:#dbe6ee; --line-2:#bccddb;
+  --accent:#002d5d; --accent-ink:#001a38; --gold:#52c9e8; --btn-ink:#002d5d; --chip:#e8f3f8;
+  --sky-top:#52c9e8; --sky-bot:#d4f0f9; --sun:#ffffff; --far:#8fd6ec; --prairie:#e8d9a8; --prairie-2:#cdb978;
+  --bluff:#3d6f8f; --bluff-2:#2b5675; --lake:#002d5d; --pine:#0b3a5c; --pine-2:#002d5d; --pine-far:#3f7fa3; --ground:#002d5d}
+:root[data-skin="northstar"][data-theme="dark"]{
+  --bg:#06101c; --surface:#0d1b2c; --ink:#eaf3fa; --ink-2:#a9c0d3; --ink-3:#7790a6; --line:#1c2f44; --line-2:#2b4560;
+  --accent:#8fdcf2; --accent-ink:#c8f0fb; --gold:#52c9e8; --btn-ink:#00172f; --chip:#13263b;
+  --sky-top:#001a38; --sky-bot:#002d5d; --far:#123d63; --prairie:#5d5531; --prairie-2:#474126;
+  --bluff:#1f4562; --bluff-2:#173650; --lake:#0b3a5c; --pine:#062a45; --pine-2:#031c30; --pine-far:#1c4a6c; --ground:#001a38}
+/* Vikings: purple and gold */
+:root[data-skin="vikings"]{
+  --bg:#faf8fc; --surface:#ffffff; --ink:#1d1428; --ink-2:#4b3f5a; --ink-3:#7a6f88; --line:#e6e0ee; --line-2:#cec4dc;
+  --accent:#4f2683; --accent-ink:#3a1b62; --gold:#ffc62f; --btn-ink:#2a1248; --chip:#f0ebf7;
+  --sky-top:#d9ccef; --sky-bot:#f5f1fb; --sun:#ffc62f; --far:#b7a5d6; --prairie:#ffc62f; --prairie-2:#d9a400;
+  --bluff:#7d5aa8; --bluff-2:#5e3f86; --lake:#5b3a98; --pine:#3b1d63; --pine-2:#2a1248; --pine-far:#7c66a3; --ground:#4f2683}
+:root[data-skin="vikings"][data-theme="dark"]{
+  --bg:#120c1c; --surface:#1c1429; --ink:#f1edf7; --ink-2:#bdb2cc; --ink-3:#8c809c; --line:#2d2240; --line-2:#3f3157;
+  --accent:#cbb4f0; --accent-ink:#e4d8f8; --chip:#251b36;
+  --sky-top:#1b1030; --sky-bot:#3a2560; --sun:#ffc62f; --far:#3d2a63; --prairie:#8a6c16; --prairie-2:#6d5410;
+  --bluff:#4b3270; --bluff-2:#372455; --lake:#2f1d55; --pine:#24123f; --pine-2:#170a2b; --pine-far:#3c2a5e; --ground:#2e1650}
+/* Wild: forest green, iron range red, harvest gold, Minnesota wheat */
+:root[data-skin="wild"]{
+  --bg:#f9faf6; --surface:#ffffff; --ink:#152019; --ink-2:#3f5146; --ink-3:#6c7d71; --line:#e0e5dc; --line-2:#c6cfc1;
+  --accent:#a6192e; --accent-ink:#7d1222; --gold:#eaaa00; --btn-ink:#1d1600; --chip:#eef2ea;
+  --sky-top:#d7eaf0; --sky-bot:#f3f8f7; --sun:#eaaa00; --far:#a9c6bd; --prairie:#ddcba4; --prairie-2:#c4ae7f;
+  --bluff:#a6192e; --bluff-2:#7d1222; --lake:#8fbccb; --pine:#154734; --pine-2:#0d3124; --pine-far:#56806c; --ground:#154734}
+:root[data-skin="wild"][data-theme="dark"]{
+  --bg:#0b130e; --surface:#132019; --ink:#edf3ee; --ink-2:#adbdb2; --ink-3:#7d8f83; --line:#213229; --line-2:#30463a;
+  --accent:#f29aa6; --accent-ink:#f8c8cf; --chip:#1b2b22;
+  --sky-top:#0c1d1f; --sky-bot:#1f3a3c; --far:#22433a; --prairie:#6b5f45; --prairie-2:#544a35;
+  --bluff:#6a1220; --bluff-2:#4f0d18; --lake:#2c5563; --pine:#0d3124; --pine-2:#072019; --pine-far:#244a3a; --ground:#0d3124}
+/* Twins: navy, red, Kasota gold */
+:root[data-skin="twins"]{
+  --bg:#f8f9fb; --surface:#ffffff; --ink:#0c1a2b; --ink-2:#3e4d60; --ink-3:#6d7a8a; --line:#e0e4ea; --line-2:#c5ccd6;
+  --accent:#ba0c2f; --accent-ink:#8c0923; --gold:#cfab7a; --btn-ink:#0c2340; --chip:#edf0f5;
+  --sky-top:#cfe0ef; --sky-bot:#f3f7fb; --sun:#cfab7a; --far:#a9bccf; --prairie:#5f9a4a; --prairie-2:#4a7d38;
+  --bluff:#b68f5f; --bluff-2:#94704a; --lake:#2f5d8a; --pine:#0c2340; --pine-2:#081a30; --pine-far:#4d6784; --ground:#0c2340}
+:root[data-skin="twins"][data-theme="dark"]{
+  --bg:#070e18; --surface:#0f1a28; --ink:#ecf1f7; --ink-2:#aab6c4; --ink-3:#7a8798; --line:#1d2a3b; --line-2:#2c3c52;
+  --accent:#f39aab; --accent-ink:#f9c7d1; --chip:#172435;
+  --sky-top:#08162a; --sky-bot:#1c3354; --far:#1b3350; --prairie:#2f5126; --prairie-2:#243f1d;
+  --bluff:#6b5537; --bluff-2:#52412a; --lake:#1b3a5c; --pine:#081a30; --pine-2:#040f1f; --pine-far:#22385a; --ground:#081a30}
+/* Timberwolves: midnight blue, lake blue, aurora green, moonlight gray */
+:root[data-skin="wolves"]{
+  --bg:#f7f9fa; --surface:#ffffff; --ink:#0d1a26; --ink-2:#3f4e5c; --ink-3:#6e7b87; --line:#dfe5ea; --line-2:#c3ccd4;
+  --accent:#236192; --accent-ink:#184670; --gold:#78be20; --btn-ink:#0c2340; --chip:#ebf1f5;
+  --sky-top:#c9dbe8; --sky-bot:#eef4f8; --sun:#9ea2a2; --far:#9fb4c4; --prairie:#9ea2a2; --prairie-2:#80868a;
+  --bluff:#5b6d7c; --bluff-2:#445361; --lake:#236192; --pine:#0c2340; --pine-2:#071730; --pine-far:#4a6178; --ground:#0c2340}
+:root[data-skin="wolves"][data-theme="dark"]{
+  --bg:#060d16; --surface:#0e1824; --ink:#ebf1f6; --ink-2:#a7b4c0; --ink-3:#768594; --line:#1b2836; --line-2:#2a3b4d;
+  --accent:#8cc4ec; --accent-ink:#c3e1f6; --chip:#152230;
+  --sky-top:#050f1f; --sky-bot:#123052; --sun:#d7dada; --far:#173049; --prairie:#4c5052; --prairie-2:#3a3d3f;
+  --bluff:#2d3a46; --bluff-2:#222c36; --lake:#173f60; --pine:#071730; --pine-2:#030c1c; --pine-far:#1d3650; --ground:#071730}
+.nstar{display:none}
+:root[data-skin="northstar"] .nstar{display:inline}
+:root[data-skin="northstar"] .sun{display:none}
+.head-ctl{flex:none;display:flex;gap:8px;align-items:center}
+#skin{width:auto;min-height:40px;padding:6px 10px;border-radius:999px;font-size:15px;background:var(--surface);color:var(--ink-2);border:1px solid var(--line-2);cursor:pointer}
+#skin:hover{border-color:var(--accent)}
+.reg i.flag,.pg h3 i.flag{width:22px;height:13px;border-radius:2px;background:url(mn-flag.svg) center/cover no-repeat;box-shadow:0 0 0 1px var(--line-2)}
 </style>
+<script>/* apply the saved site theme before the page paints */try{var s=localStorage.getItem('bw-skin-resident-recruitment');if(s)document.documentElement.setAttribute('data-skin',s)}catch(e){}</script>
 </head>
 <body class="home">
 
@@ -222,14 +288,20 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
         <h1><a href="#home">Rural Resident Recruitment</a></h1>
         <p class="byline">by Ben Winchester, Rural Sociologist. December, 2026.</p>
       </div>
-      <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch color theme">
-        <span class="glyph" id="theme-glyph" aria-hidden="true">&#9790;</span>
-      </button>
+      <div class="head-ctl">
+        <select id="skin" aria-label="Site theme" title="Site theme">
+          <option value="">Prairie</option><option value="northstar">North Star</option><option value="vikings">Vikings</option><option value="wild">Wild</option><option value="twins">Twins</option><option value="wolves">Timberwolves</option>
+        </select>
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Switch light and dark">
+          <span class="glyph" id="theme-glyph" aria-hidden="true">&#9790;</span>
+        </button>
+      </div>
     </header>
   </div>
   <svg class="pano" viewBox="0 150 1600 180" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Minnesota landscape: prairie, river bluffs, a lake with a canoe, and pine forest">
-    <circle cx="1020" cy="190" r="34" fill="var(--sun)"/>
+    <circle class="sun" cx="1020" cy="190" r="34" fill="var(--sun)"/>
     <path d="M0 210 C180 170 330 196 520 176 S860 150 1060 182 1400 150 1600 170 V330 H0Z" fill="var(--far)"/>
+    <g class="nstar" fill="#fff" stroke="#002d5d" stroke-width="3" transform="translate(1020 184) scale(.3) translate(-210 -300)"><g id="nsb"><path id="nsa" d="m210 190 v90 l45 20 45-20z" transform="rotate(22.5 210 190)"/><use href="#nsa" transform="rotate(180 210 300)"/></g><use href="#nsb" transform="rotate(45 210 300)"/><use href="#nsb" transform="rotate(135 210 300)"/><use href="#nsb" transform="rotate(270 210 300)"/></g>
     <g id="pines-back"></g>
     <path d="M0 236 C120 214 230 226 330 220 S470 212 560 232 V330 H0Z" fill="var(--prairie)"/>
     <path d="M0 262 C140 246 260 258 400 250 S520 246 600 262 V330 H0Z" fill="var(--prairie-2)"/>
@@ -255,7 +327,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
 
 <nav class="nav" aria-label="Sections">
   <div class="wrap" id="tabs">
-    <a href="#home" data-v="home">Home</a><a href="#meetings" data-v="meetings">Meetings</a><a href="#map" data-v="map">Map</a><a href="#links" data-v="links">Links</a><a href="#files" data-v="files">Files</a><a href="#people" data-v="people">People</a><a href="#share" data-v="share" class="cta">Share an update</a>
+    <a href="#home" data-v="home">Home</a><a href="#meetings" data-v="meetings">Meetings</a><a href="#map" data-v="map">Map</a><a href="#links" data-v="links">Links</a><a href="#files" data-v="files">Files</a><a href="#people" data-v="people">People</a><a href="#share" data-v="share" class="cta" data-t="cta">Share an update</a>
   </div>
 </nav>
 
@@ -264,25 +336,25 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   <section class="view" id="v-home">
     <div class="grid3">
       <div>
-        <p class="lede" style="font-size:18px;color:var(--ink)">A monthly peer group for people who recruit and welcome new residents to rural Minnesota. Bring an update, borrow an idea, meet the folks doing this work from the prairie to the pines.</p>
+        <p class="lede" style="font-size:18px;color:var(--ink)" data-t="lede">A monthly peer group for people who recruit and welcome new residents to rural Minnesota. Bring an update, borrow an idea, meet the folks doing this work from the prairie to the pines.</p>
         <aside class="sign" aria-label="Next meeting">
-          <p class="k">Next meeting</p>
+          <p class="k" data-t="k">Next meeting</p>
           <p class="when" id="next-when">Second Tuesday</p>
           <p class="time">11:00 am – 12:30 pm Central · on Zoom</p>
           <p class="small" id="next-agenda" style="margin:-6px 0 12px" hidden></p>
-          <a class="btn" href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Join the meeting</a>
-          <a class="btn ghost" style="color:#fff;border-color:#c8bfa0;margin-left:6px" href="#share">Share your update</a>
+          <a class="btn" href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener" data-t="join">Join the meeting</a>
+          <a class="btn ghost" style="color:#fff;border-color:#c8bfa0;margin-left:6px" href="#share" data-t="share">Share your update</a>
           <p class="small">The Zoom link goes live the morning of the meeting: z.umn.edu/monthlyruralresidentrecruitment</p>
         </aside>
       </div>
       <div class="panel">
-        <h3>Coming up</h3>
+        <h3 data-t="coming">Coming up</h3>
         <ul class="sched" id="sched"></ul>
         <p class="note">Second Tuesday of each month, 11:00 am to 12:30 pm Central.</p>
         <p style="margin:8px 0 0"><b>Explore Minnesota Tourism Conference</b><br><span class="count">January 27–28, 2027, Saint Paul RiverCentre.</span> <a href="https://www.exploreminnesota.com/industry" target="_blank" rel="noopener">Details</a></p>
       </div>
       <div class="panel">
-        <h3>Group links</h3>
+        <h3 data-t="glinks">Group links</h3>
         <ul class="qlinks">
           <li><a href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Join on Zoom</a></li>
           <li><a href="#meetings">Meeting minutes</a><span>Cleaned-up notes for every meeting since 2020</span></li>
@@ -315,11 +387,11 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
 
   <!-- MAP -->
   <section class="view" id="v-map" hidden>
-    <h2>Where we work</h2>
+    <h2 data-t="where">Where we work</h2>
     <p class="lede">Members on Explore Minnesota's map of the state's 11 travel regions. Pins mark the home towns of members' organizations. Click a region to see who works there.</p>
     <div class="mapgrid">
       <div><svg id="map" role="img" aria-label="Explore Minnesota's 11 travel regions with member pins"></svg>
-        <p class="note">Statewide, national and out-of-state participants are under People. Region map: Explore Minnesota (exploreminnesota.com).</p></div>
+        <p class="note">National and out-of-state participants are under People. Region map: Explore Minnesota (exploreminnesota.com).</p></div>
       <div><div class="regions" id="regions"></div><div class="regpeople panel" id="regpeople" hidden></div></div>
     </div>
   </section>
@@ -359,7 +431,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
 
   <!-- SHARE -->
   <section class="view" id="v-share" hidden>
-    <h2>Share an update</h2>
+    <h2 data-t="shareh">Share an update</h2>
     <p class="lede">What is your community or organization working on? Your update appears on the meeting's page right away, with your name and organization, so the group can see it before and during the meeting. Ben then adds it to the official minutes.</p>
     <div id="share-off" class="panel" hidden><p style="margin:0">Online updates open soon. Until then, email your update to Ben Winchester at benw@umn.edu.</p></div>
     <form class="form" id="share-form" novalidate>
@@ -371,7 +443,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
       <div><label for="s-link">A link to share (optional)</label><div class="field"><input id="s-link" type="url" placeholder="https://"></div></div>
       <div><label for="s-email">Your email (optional, only Ben sees it)</label><div class="field"><input id="s-email" type="email" autocomplete="email" maxlength="120"></div></div>
       <div class="hp" aria-hidden="true"><label for="s-website">Website</label><input id="s-website" type="text" tabindex="-1" autocomplete="off"></div>
-      <div class="wide"><button class="btn" type="submit" id="s-go">Send my update</button> <span class="msg" id="s-msg" role="status"></span></div>
+      <div class="wide"><button class="btn" type="submit" id="s-go" data-t="send">Send my update</button> <span class="msg" id="s-msg" role="status"></span></div>
     </form>
   </section>
 
@@ -391,7 +463,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   </section>
 </main>
 
-<footer><div class="wrap">Convened by University of Minnesota Extension. Questions: Ben Winchester, benw@umn.edu.</div></footer>
+<footer><div class="wrap"><b data-t="tag"></b> Convened by University of Minnesota Extension. Questions: Ben Winchester, benw@umn.edu.<span id="fan-note" hidden> Team themes are just for fun; this site is not affiliated with any team.</span></div></footer>
 <button type="button" class="totop" id="totop" aria-label="Back to top" hidden>&#8593;</button>
 
 <script>
@@ -407,7 +479,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
 })();
 </script>
-<script src="config.js?v=20261202a"></script>
-<script src="app.js?v=20261202a"></script>
+<script src="config.js?v=20261202b"></script>
+<script src="app.js?v=20261202b"></script>
 </body>
 </html>

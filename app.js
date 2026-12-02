@@ -27,6 +27,47 @@ function addClear(input){
 }
 document.querySelectorAll('.field input, .field textarea').forEach(addClear);
 
+
+/* ---------- site themes: colors live in index.html CSS ([data-skin]); words live here ---------- */
+const SKIN_KEY = 'bw-skin-resident-recruitment';
+const SKINS = {
+  '': {},
+  northstar: {
+    lede: 'A monthly peer group for people who recruit and welcome new residents to rural Minnesota, the North Star State. Bring an update, borrow an idea, and meet the folks doing this work from the Red River to the North Shore.',
+    k: 'Next gathering under the North Star', coming: 'On the horizon', where: 'Across the North Star State',
+    upd: 'Updates for the {d} meeting', updToday: 'Updates for today’s meeting', tag: 'L’Étoile du Nord.'},
+  vikings: {
+    lede: 'A monthly huddle for people who recruit and welcome new residents to rural Minnesota. Bring your playbook, borrow a play, and meet the teammates running this offense from the prairie to the pines.',
+    k: 'Next kickoff', join: 'Take the field', share: 'Call your play', cta: 'Call a play', coming: 'Upcoming schedule', glinks: 'The playbook',
+    where: 'Our home turf', shareh: 'Call your play', send: 'Send in the play', upd: 'Plays called for {d}', updToday: 'Plays called for today’s game', tag: 'Skol!'},
+  wild: {
+    lede: 'A monthly line change for people who recruit and welcome new residents to rural Minnesota. Lace up, bring an update, and skate with the folks doing this work on every pond from the prairie to the pines.',
+    k: 'Next puck drop', join: 'Hit the ice', share: 'Take your shot', cta: 'Take a shot', coming: 'Upcoming games', glinks: 'The bench',
+    where: 'Our home ice', shareh: 'Take your shot', send: 'Shoot', upd: 'Shots on goal for {d}', updToday: 'Shots on goal today', tag: 'Let’s play hockey!'},
+  twins: {
+    lede: 'A monthly lineup of people who recruit and welcome new residents to rural Minnesota. Step up with an update, steal an idea or two, and meet the folks playing small ball from the prairie to the pines.',
+    k: 'Next first pitch', join: 'Play ball', share: 'Step up to the plate', cta: 'Step up to bat', coming: 'On deck', glinks: 'The dugout',
+    where: 'Our home field', shareh: 'Step up to the plate', send: 'Swing away', upd: 'On the scorecard for {d}', updToday: 'On today’s scorecard', tag: 'Play ball!'},
+  wolves: {
+    lede: 'A monthly pack of people who recruit and welcome new residents to rural Minnesota. Bring an update, run a play together, and howl with the folks doing this work from the prairie to the pines.',
+    k: 'Next tip-off', join: 'Hit the court', share: 'Bring it to the pack', cta: 'Howl it out', coming: 'Upcoming games', glinks: 'The locker room',
+    where: 'Pack territory', shareh: 'Bring it to the pack', send: 'Send it to the pack', upd: 'From the pack for {d}', updToday: 'From the pack today', tag: 'Run with the pack.'}
+};
+const DEFAULT_T = {upd: 'Updates for the {d} meeting', updToday: 'Updates for today’s meeting', tag: ''};
+let SKIN = '';
+try { SKIN = localStorage.getItem(SKIN_KEY) || ''; } catch (e) {}
+if (!SKINS[SKIN]) SKIN = '';
+const T = k => (SKINS[SKIN] || {})[k] ?? DEFAULT_T[k];
+function applySkin(){
+  const root = document.documentElement;
+  if (SKIN) root.setAttribute('data-skin', SKIN); else root.removeAttribute('data-skin');
+  document.querySelectorAll('[data-t]').forEach(el => { if (el.dataset.def === undefined) el.dataset.def = el.textContent; el.textContent = T(el.dataset.t) ?? el.dataset.def; });
+  $('#fan-note').hidden = !['vikings','wild','twins','wolves'].includes(SKIN);
+  $('#skin').value = SKIN;
+}
+$('#skin').addEventListener('change', e => { SKIN = e.target.value; try { if (SKIN) localStorage.setItem(SKIN_KEY, SKIN); else localStorage.removeItem(SKIN_KEY); } catch (x) {} applySkin(); if (MEET.length) renderHome(); });
+applySkin();
+
 /* panorama */
 (function(){
   let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
@@ -114,7 +155,7 @@ function renderHome(){
   const nx = iso(UPCOMING[0]), isToday = nx === today(), nag = agendaFor(nx);
   $('#next-agenda').hidden = !nag;
   if (nag) $('#next-agenda').innerHTML = `<a href="#meetings/${nx}" style="color:#fff;font-weight:700">See the agenda</a>${nag.title ? ': ' + esc(nag.title) : ''}`;
-  $('#home-up-h').textContent = isToday ? 'Updates for today’s meeting' : `Updates for the ${shortDate(nx)} meeting`;
+  $('#home-up-h').textContent = isToday ? T('updToday') : T('upd').replace('{d}', shortDate(nx));
   const ups = LIVE.updates.filter(u => u.meeting === nx).sort((a, b) => String(a.submitted).localeCompare(String(b.submitted)));
   $('#home-updates').innerHTML = ups.length ? ups.map(u => { const l = safeUrl(u.link); return `<div class="ucard"><div class="m"><b style="color:var(--ink)">${esc(u.name)}</b>${u.org ? ', ' + esc(u.org) : ''}${u.town ? ' · ' + esc(u.town) : ''}</div><p>${esc(u.text)}${l ? ` <a href="${esc(l)}" target="_blank" rel="noopener">Link</a>` : ''}</p></div>`; }).join('')
     : `<p class="empty">No updates yet for ${esc(fmtDate(nx))}. <a href="#share">Share yours</a> and it shows here right away.</p>`;
@@ -169,18 +210,19 @@ let regionFilter = '';
 function drawMap(){
   if (!GEO) return;
   const svg = $('#map'); svg.setAttribute('viewBox', GEO.viewBox);
-  const dim = id => regionFilter && regionFilter !== id ? 'dim' : '';
+  const dim = id => regionFilter && regionFilter !== 'Statewide' && regionFilter !== id ? 'dim' : '';
   let h = GEO.regions.map(r => `<path d="${esc(r.d)}" fill="${esc(r.color)}" data-r="${esc(r.id)}" class="${dim(r.id)}"><title>${esc(r.name)}</title></path>`).join('');
   const byTown = {}; PEOPLE.forEach(p => { if (p.town && GEO.towns[p.town]) (byTown[p.town] = byTown[p.town] || []).push(p); });
   h += Object.entries(byTown).map(([t, ps]) => { const c = GEO.towns[t], r = 4.5 + 2.2 * Math.sqrt(ps.length);
     return `<g class="${dim(c.r)}"><circle class="pin" cx="${c.x}" cy="${c.y}" r="${r}"><title>${esc(t)}: ${esc(ps.map(p => p.name).join(', '))}</title></circle>${ps.length > 1 ? `<text class="cnt" x="${c.x}" y="${c.y + 3}" text-anchor="middle">${ps.length}</text>` : ''}</g>`; }).join('');
   svg.innerHTML = h;
   svg.querySelectorAll('path[data-r]').forEach(p => p.addEventListener('click', () => setRegion(p.dataset.r)));
-  $('#regions').innerHTML = [...GEO.regions].sort((a, b) => rank(a.id) - rank(b.id)).map(r => { const n = PEOPLE.filter(p => p.region === r.id).length, u = safeUrl(r.url);
+  const nSw = PEOPLE.filter(p => p.region === 'Statewide').length;
+  $('#regions').innerHTML = `<div class="reg ${regionFilter === 'Statewide' ? 'on' : ''}" data-r="Statewide" role="button" tabindex="0"><i class="flag" role="img" aria-label="Minnesota state flag"></i><div><b>Statewide</b><span>Organizations that serve all of Minnesota, from the Red River to the North Shore</span><em>${nSw} participant${nSw === 1 ? '' : 's'}</em></div></div>` + [...GEO.regions].sort((a, b) => rank(a.id) - rank(b.id)).map(r => { const n = PEOPLE.filter(p => p.region === r.id).length, u = safeUrl(r.url);
     return `<div class="reg ${regionFilter === r.id ? 'on' : ''}" data-r="${esc(r.id)}" role="button" tabindex="0"><i style="background:${esc(r.color)}"></i><div><b>${esc(r.name)}</b><span>${esc(r.tagline)}</span><em>${n ? n + ' participant' + (n === 1 ? '' : 's') : 'No members yet'}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener">Guide</a>` : ''}</em></div></div>`; }).join('');
   $('#regions').querySelectorAll('.reg').forEach(b => { const go = e => { if (e.target.closest('a')) return; setRegion(b.dataset.r); };
     b.addEventListener('click', go); b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); });
-  const rp = $('#regpeople'), reg = GEO.regions.find(r => r.id === regionFilter);
+  const rp = $('#regpeople'), reg = regionFilter === 'Statewide' ? {id:'Statewide', name:'Statewide'} : GEO.regions.find(r => r.id === regionFilter);
   rp.hidden = !reg;
   if (reg) { const ps = PEOPLE.filter(p => p.region === reg.id);
     rp.innerHTML = `<h3>${esc(reg.name)}</h3>${ps.length ? `<ul>${ps.map(p => `<li><b>${esc(p.name)}</b>, ${esc(p.org)}${p.town ? ' (' + esc(p.town) + ')' : ''}</li>`).join('')}</ul>` : '<p class="empty">No members from this region yet.</p>'}`; }
@@ -236,7 +278,7 @@ function renderPeople(){
   const col = {}; (GEO ? GEO.regions : []).forEach(r => col[r.id] = r.color);
   const groups = [...(GEO ? [...GEO.regions].sort((a, b) => rank(a.id) - rank(b.id)).map(r => [r.id, r.name]) : []), ['Statewide','Statewide'], ['National','National'], ['Beyond Minnesota','Beyond Minnesota'], ['Researchers','Researchers'], ['Press','Press'], ['Other','Other']];
   $('#p-list').innerHTML = groups.map(([id, name]) => { const ps = list.filter(p => p.region === id); if (!ps.length) return '';
-    return `<div class="pg"><h3>${col[id] ? `<i style="background:${esc(col[id])}"></i>` : ''}${esc(name)}</h3><ul>${ps.map(p => `<li><b>${esc(p.name)}</b>${p.org ? `<br><span>${esc(p.org)}${p.town ? ', ' + esc(p.town) : p.place ? ', ' + esc(p.place) : ''}</span>` : ''}</li>`).join('')}</ul></div>`; }).join('') || '<p class="empty">No one matches.</p>';
+    return `<div class="pg"><h3>${id === 'Statewide' ? '<i class="flag" role="img" aria-label="Minnesota state flag"></i>' : col[id] ? `<i style="background:${esc(col[id])}"></i>` : ''}${esc(name)}</h3><ul>${ps.map(p => `<li><b>${esc(p.name)}</b>${p.org ? `<br><span>${esc(p.org)}${p.town ? ', ' + esc(p.town) : p.place ? ', ' + esc(p.place) : ''}</span>` : ''}</li>`).join('')}</ul></div>`; }).join('') || '<p class="empty">No one matches.</p>';
 }
 $('#p-q').addEventListener('input', renderPeople);
 
