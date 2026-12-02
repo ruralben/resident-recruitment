@@ -64,6 +64,12 @@ function meetingFor(d){
   const t = Date.parse(d.length === 7 ? d + '-01' : d), next = MEET.filter(m => m.date.length > 7 && Date.parse(m.date) >= t && Date.parse(m.date) - t < 40 * 864e5);
   return next.length ? next[next.length - 1].date : '';
 }
+/* a meeting's agenda: the newest 'agenda' row for that date (title = theme, text = JSON list of items) */
+function agendaFor(date, src){
+  const a = (src || LIVE.additions).filter(x => x.type === 'agenda' && x.meeting === date).pop(); if (!a) return null;
+  let items = []; try { items = JSON.parse(a.text || '[]'); } catch (e) {}
+  return Array.isArray(items) && items.length ? {title: a.title || '', items} : null;
+}
 /* everything known about one meeting, official record plus live additions */
 function fullMeeting(date){
   const m = MEET.find(x => x.date === date); if (!m) return null;
@@ -76,6 +82,7 @@ function fullMeeting(date){
     updates: [...(m.updates || []), ...add.filter(a => a.type === 'update').map(a => ({who:a.who, org:a.org, text:a.text, link:a.url, added:true})),
               ...ups.filter(u => u.status === 'minuted').map(u => ({who:u.name, org:[u.org, u.town].filter(Boolean).join(', '), text:u.text, link:u.link, added:true}))],
     member: ups.filter(u => u.status === 'approved'),
+    agenda: agendaFor(date),
     discussion: [...(m.discussion || []), ...add.filter(a => a.type === 'note').map(a => [a.title, a.text].filter(Boolean).join(': '))],
     links: [...(m.links || []), ...add.filter(a => a.type === 'link').map(a => ({url:a.url, title:a.title || a.url, shared_by:a.who, note:a.text}))],
     files: [...(FILEMAP[date] || []), ...add.filter(a => a.type === 'file').map(a => ({title:a.title || 'File', href:a.url, ext:'link', date}))]
@@ -104,7 +111,9 @@ function renderHome(){
   const wd = d => d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
   $('#next-when').textContent = wd(UPCOMING[0]);
   $('#sched').innerHTML = UPCOMING.map(d => `<li><div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3).toUpperCase()}</span></div><div><a href="#meetings/${iso(d)}">${esc(d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</a><div class="s">${(n => n ? `<a href="#meetings/${iso(d)}" style="font-weight:400">${n} member update${n === 1 ? '' : 's'}</a>` : '11:00 am – 12:30 pm')(LIVE.updates.filter(u => u.meeting === iso(d)).length)}</div></div></li>`).join('');
-  const nx = iso(UPCOMING[0]), isToday = nx === today();
+  const nx = iso(UPCOMING[0]), isToday = nx === today(), nag = agendaFor(nx);
+  $('#next-agenda').hidden = !nag;
+  if (nag) $('#next-agenda').innerHTML = `<a href="#meetings/${nx}" style="color:#fff;font-weight:700">See the agenda</a>${nag.title ? ': ' + esc(nag.title) : ''}`;
   $('#home-up-h').textContent = isToday ? 'Updates for today’s meeting' : `Updates for the ${shortDate(nx)} meeting`;
   const ups = LIVE.updates.filter(u => u.meeting === nx).sort((a, b) => String(a.submitted).localeCompare(String(b.submitted)));
   $('#home-updates').innerHTML = ups.length ? ups.map(u => { const l = safeUrl(u.link); return `<div class="ucard"><div class="m"><b style="color:var(--ink)">${esc(u.name)}</b>${u.org ? ', ' + esc(u.org) : ''}${u.town ? ' · ' + esc(u.town) : ''}</div><p>${esc(u.text)}${l ? ` <a href="${esc(l)}" target="_blank" rel="noopener">Link</a>` : ''}</p></div>`; }).join('')
@@ -139,6 +148,8 @@ function showMeeting(date){
   let h = `<div class="mnav">${older ? `<a class="btn ghost small" href="#meetings/${esc(older.date)}">← Earlier: ${esc(shortDate(older.date))}</a>` : '<span></span>'}${newer ? `<a class="btn ghost small" href="#meetings/${esc(newer.date)}">Later: ${esc(shortDate(newer.date))} →</a>` : ''}</div>
     <h2>${esc(fmtDate(m.date))}</h2><p class="lede" style="margin-bottom:6px"><b>${esc(m.status === 'cancelled' ? 'No meeting' : m.title || '')}</b>${up ? ' · 11:00 am – 12:30 pm Central · <a href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Zoom</a>' : ''}</p>`;
   if (m.summary) h += `<p>${esc(m.summary)}</p>`;
+  if (m.agenda) { const nUp = m.member.length + m.updates.length;
+    h += `<h4>Agenda${m.agenda.title ? ': ' + esc(m.agenda.title) : ''}</h4><table class="agenda"><tbody>${m.agenda.items.map(a => `<tr><td class="t">${esc(a.time)}</td><td><b>${esc(a.topic)}</b>${a.who ? ` <span class="who">· ${esc(a.who)}</span>` : ''}${/member update/i.test(a.topic) && nUp ? ` <span class="who">· ${nUp} shared below</span>` : ''}${a.note ? `<div class="n">${esc(a.note)}</div>` : ''}</td></tr>`).join('')}</tbody></table>`; }
   if (m.attendees && m.attendees.length) h += `<p class="att"><b>Attended (${m.attendees.length}):</b> ${esc(m.attendees.join(', '))}</p>`;
   if (m.updates.length) h += `<h4>Updates</h4><ul>${m.updates.map(u => `<li><span class="who">${esc(u.who)}</span>${u.org ? ` <span class="org">(${esc(u.org)})</span>` : ''}: ${esc(u.text)}${u.link ? ' ' + link(u.link, 'Link') : ''}${u.added ? ' <span class="tag up">added</span>' : ''}</li>`).join('')}</ul>`;
   if (m.member.length) h += `<h4>Member updates${up ? ' <span class="count" style="font-weight:400">· refreshes every minute</span>' : ''}</h4><ul>${m.member.map(u => `<li><span class="who">${esc(u.name)}</span>${u.org ? ` <span class="org">(${esc(u.org)}${u.town ? ', ' + esc(u.town) : ''})</span>` : ''}: ${esc(u.text)}${u.link ? ' ' + link(u.link, 'Link') : ''}</li>`).join('')}</ul>`;
@@ -268,13 +279,13 @@ function adminOpen(){ if (AKEY && !ADATA) adminLoad(); else if (ADATA) adminRend
 async function apost(body){
   amsg('Saving…');
   try { const r = await fetch(API, {method:'POST', body:JSON.stringify({...body, key:AKEY})}).then(r => r.json()); if (!r.ok) throw new Error(r.error);
-    amsg('Saved.'); await adminLoad(); await loadLive(); } catch (e) { amsg('Could not save: ' + (e.message || 'error')); }
+    amsg('Saved.'); await adminLoad(); await loadLive(); return true; } catch (e) { amsg('Could not save: ' + (e.message || 'error')); return false; }
 }
 function meetingOptions(sel){ return MEET.map(m => `<option value="${esc(m.date)}" ${m.date === sel ? 'selected' : ''}>${esc(fmtDate(m.date))}${m.date > today() ? ' (upcoming)' : ''}</option>`).join(''); }
 function adminRender(){
   if (!ADATA) return;
   const ups = ADATA.updates || [], by = s => ups.filter(u => (u.status || 'pending') === s);
-  const tabs = [['approved', `On the site (${by('approved').length})`], ['minuted', `In minutes (${by('minuted').length})`], ['add', 'Add to a meeting'], ['added', `Added items (${(ADATA.additions || []).length})`], ['rejected', `Hidden (${by('rejected').length})`], ...(by('pending').length ? [['pending', `Held (${by('pending').length})`]] : [])];
+  const tabs = [['approved', `On the site (${by('approved').length})`], ['minuted', `In minutes (${by('minuted').length})`], ['agenda', 'Agenda'], ['add', 'Add to a meeting'], ['added', `Added items (${(ADATA.additions || []).filter(a => a.type !== 'agenda').length})`], ['rejected', `Hidden (${by('rejected').length})`], ...(by('pending').length ? [['pending', `Held (${by('pending').length})`]] : [])];
   $('#a-tabs').innerHTML = tabs.map(([k, t]) => `<button type="button" class="chip ${k === aTab ? 'on' : ''}" data-k="${k}">${esc(t)}</button>`).join('');
   $('#a-tabs').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { aTab = b.dataset.k; adminRender(); }));
   const body = $('#a-body');
@@ -310,11 +321,58 @@ function adminRender(){
       const meeting = $('#a-meet').value === 'new' ? $('#a-new').value.trim() : $('#a-meet').value;
       if (!/^\d{4}-\d{2}(-\d{2})?$/.test(meeting)) { amsg('Pick a meeting or type a date like 2027-01-12.'); return; }
       apost({action:'add', meeting, type:$('#a-type').value, title:$('#a-title').value, url:$('#a-url').value, who:$('#a-who').value, org:$('#a-org').value, text:$('#a-text').value}); });
+  } else if (aTab === 'agenda') {
+    renderAgendaEditor(body);
   } else if (aTab === 'added') {
-    const adds = [...(ADATA.additions || [])].sort((a, b) => String(b.meeting).localeCompare(String(a.meeting)));
+    const adds = [...(ADATA.additions || [])].filter(a => a.type !== 'agenda').sort((a, b) => String(b.meeting).localeCompare(String(a.meeting)));
     body.innerHTML = adds.length ? adds.map(a => `<div class="acard"><span class="tag">${esc(a.type)}</span><a href="#meetings/${esc(a.meeting)}">${esc(fmtDate(a.meeting))}</a> · <b>${esc(a.title || a.who || '')}</b> ${esc(a.text || '')} ${a.url ? esc(a.url) : ''}<div class="row"><button class="btn ghost small" data-id="${esc(a.id)}">Remove</button></div></div>`).join('') : '<p class="empty">Nothing added yet.</p>';
     body.querySelectorAll('[data-id]').forEach(b => b.addEventListener('click', () => apost({action:'remove', id:b.dataset.id})));
   }
+}
+/* ---------- agenda editor (admin) ---------- */
+let AG = null, agDirty = false;
+const AG_TEMPLATE = () => [
+  {time:'11:00', topic:'Welcome and introductions', who:'Ben Winchester', note:''},
+  {time:'11:10', topic:'Member updates', who:'Everyone', note:'Round robin: what is your community working on?'},
+  {time:'11:45', topic:'Featured topic', who:'', note:''},
+  {time:'12:15', topic:'Resources and links to share', who:'', note:''},
+  {time:'12:25', topic:'Wrap-up and next meeting', who:'Ben Winchester', note:''}];
+function agLoad(date){ const a = agendaFor(date, ADATA.additions || []); AG = {meeting:date, title: a ? a.title : '', items: a ? a.items.map(x => ({time:x.time || '', topic:x.topic || '', who:x.who || '', note:x.note || ''})) : [], saved: !!a}; agDirty = false; }
+function renderAgendaEditor(body){
+  if (!AG) agLoad(iso(UPCOMING[0]));
+  const f = (i, k, ph, cls) => `<div class="field ${cls || ''}"><input type="text" data-i="${i}" data-k="${k}" value="${esc(AG.items[i][k])}" placeholder="${ph}" aria-label="${ph}" autocomplete="off"></div>`;
+  body.innerHTML = `<div class="form" style="max-width:none">
+      <div><label for="ag-meet">Meeting</label><select id="ag-meet">${meetingOptions(AG.meeting)}</select></div>
+      <div><label for="ag-title">Theme (optional)</label><div class="field" style="max-width:none"><input id="ag-title" type="text" maxlength="200" autocomplete="off" value="${esc(AG.title)}" placeholder="e.g. Welcoming new residents in winter"></div></div></div>
+    <p class="count" style="margin:10px 0 4px">${AG.saved ? 'This meeting has an agenda.' : 'No agenda saved for this meeting yet.'} ${AG.items.length ? '' : 'Start from the standard agenda, copy the last one, or add items.'} <a href="#meetings/${esc(AG.meeting)}">View the meeting page</a></p>
+    <div id="ag-rows">${AG.items.map((x, i) => `<div class="agrow">${f(i, 'time', 'Time', 'tm')}${f(i, 'topic', 'Topic')}${f(i, 'who', 'Who leads')}
+        <div class="ctl"><button type="button" class="btn ghost small" data-mv="${i}" data-d="-1" ${i ? '' : 'disabled'} aria-label="Move up">↑</button><button type="button" class="btn ghost small" data-mv="${i}" data-d="1" ${i < AG.items.length - 1 ? '' : 'disabled'} aria-label="Move down">↓</button><button type="button" class="btn ghost small" data-del="${i}" aria-label="Remove item">✕</button></div>
+        ${f(i, 'note', 'Note (optional)', 'nt')}</div>`).join('')}</div>
+    <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+      <button type="button" class="btn ghost small" id="ag-add">+ Add item</button>
+      <button type="button" class="btn ghost small" id="ag-std">Use the standard agenda</button>
+      <button type="button" class="btn ghost small" id="ag-copy">Copy the previous agenda</button>
+      <button type="button" class="btn maroon small" id="ag-save">Save agenda</button>
+      ${AG.saved ? '<button type="button" class="btn ghost small" id="ag-del">Delete agenda</button>' : ''}</div>`;
+  body.querySelectorAll('.field input').forEach(addClear);
+  body.querySelectorAll('#ag-rows input').forEach(inp => inp.addEventListener('input', () => { AG.items[+inp.dataset.i][inp.dataset.k] = inp.value; agDirty = true; }));
+  $('#ag-title').addEventListener('input', e => { AG.title = e.target.value; agDirty = true; });
+  $('#ag-meet').addEventListener('change', e => { if (agDirty && !confirm('Leave this agenda without saving?')) { e.target.value = AG.meeting; return; } agLoad(e.target.value); renderAgendaEditor(body); });
+  const redo = () => { agDirty = true; renderAgendaEditor(body); };
+  body.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.mv, j = i + +b.dataset.d; [AG.items[i], AG.items[j]] = [AG.items[j], AG.items[i]]; redo(); }));
+  body.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { AG.items.splice(+b.dataset.del, 1); redo(); }));
+  $('#ag-add').addEventListener('click', () => { AG.items.push({time:'', topic:'', who:'', note:''}); redo(); const ins = body.querySelectorAll('#ag-rows .agrow:last-child input'); if (ins[0]) ins[0].focus(); });
+  $('#ag-std').addEventListener('click', () => { if (AG.items.length && !confirm('Replace these items with the standard agenda?')) return; AG.items = AG_TEMPLATE(); redo(); });
+  $('#ag-copy').addEventListener('click', () => {
+    const prev = [...new Set((ADATA.additions || []).filter(a => a.type === 'agenda' && a.meeting < AG.meeting).map(a => a.meeting))].sort().pop();
+    if (!prev) { amsg('No earlier agenda to copy.'); return; }
+    if (AG.items.length && !confirm(`Replace these items with the ${fmtDate(prev)} agenda?`)) return;
+    AG.items = agendaFor(prev, ADATA.additions).items.map(x => ({time:x.time || '', topic:x.topic || '', who:x.who || '', note:x.note || ''})); amsg(`Copied from ${fmtDate(prev)}. Save to keep it.`); redo(); });
+  $('#ag-save').addEventListener('click', async () => {
+    const items = AG.items.filter(x => x.topic.trim() || x.who.trim() || x.note.trim());
+    if (!items.length) { amsg('Add at least one item, or use Delete agenda.'); return; }
+    if (await apost({action:'agenda', meeting:AG.meeting, title:AG.title, items})) { agLoad(AG.meeting); renderAgendaEditor(body); } });
+  const del = $('#ag-del'); if (del) del.addEventListener('click', async () => { if (!confirm(`Delete the agenda for ${fmtDate(AG.meeting)}?`)) return; if (await apost({action:'agenda', meeting:AG.meeting, items:[]})) { agLoad(AG.meeting); renderAgendaEditor(body); } });
 }
 const unlock = () => { AKEY = $('#a-key').value.trim(); if (!AKEY) return; try { sessionStorage.setItem('rr-admin', AKEY); } catch (x) {} adminLoad(); };
 $('#a-unlock').addEventListener('click', unlock);

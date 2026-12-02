@@ -197,6 +197,20 @@ select{padding-right:12px;width:auto;max-width:100%}
 :root[data-theme="dark"] .totop{color:#2a0008}
 footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px solid var(--line)}
 .masked{-webkit-text-security:disc;text-security:disc}
+.agenda{border-collapse:collapse;width:100%;max-width:760px;margin:0 0 6px}
+.agenda td{padding:7px 12px 7px 0;border-top:1px solid var(--line);vertical-align:top}
+.agenda tr:first-child td{border-top:0}
+.agenda td.t{white-space:nowrap;width:64px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.agenda .who{color:var(--ink-3);font-size:15px}
+.agenda .n{font-size:14px;color:var(--ink-2);margin-top:2px}
+.agrow{display:grid;grid-template-columns:96px minmax(0,2fr) minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.agrow .field{max-width:none;flex:none}
+.agrow .field input{min-height:38px;padding:6px 34px 6px 10px;font-size:15px}
+.agrow .clear{top:3px}
+.agrow .nt{grid-column:2/4}
+.agrow .ctl{display:flex;gap:4px}
+.agrow .ctl .btn{min-width:36px;padding:0 8px}
+@media (max-width:640px){.agrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.agrow .field:nth-child(2),.agrow .nt{grid-column:1/-1}}
 </style>
 </head>
 <body class="home">
@@ -255,6 +269,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
           <p class="k">Next meeting</p>
           <p class="when" id="next-when">Second Tuesday</p>
           <p class="time">11:00 am – 12:30 pm Central · on Zoom</p>
+          <p class="small" id="next-agenda" style="margin:-6px 0 12px" hidden></p>
           <a class="btn" href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Join the meeting</a>
           <a class="btn ghost" style="color:#fff;border-color:#c8bfa0;margin-left:6px" href="#share">Share your update</a>
           <p class="small">The Zoom link goes live the morning of the meeting: z.umn.edu/monthlyruralresidentrecruitment</p>
@@ -392,7 +407,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
 })();
 </script>
-<script src="config.js?v=20261201e"></script>
-<script src="app.js?v=20261201e"></script>
+<script src="config.js?v=20261202a"></script>
+<script src="app.js?v=20261202a"></script>
 </body>
 </html>
