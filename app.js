@@ -248,8 +248,7 @@ const FEATURED = ['Midwest Nice: Ortiz presentation', "Greater Minnesota's Resid
 function renderFeatured(){
   const all = allLinks(), box = $('#home-feat'); if (!box) return;
   box.innerHTML = FEATURED.map(t => all.find(l => l.title === t)).filter(Boolean).map(l => { const u = safeUrl(l.url);
-    const src = l.src === 'pick' ? l.source || '' : [KIND[l.kind] || 'Link', l.shared_by, l.date ? shortDate(l.date) + ' meeting' : ''].filter(Boolean).join(' · ');
-    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : `<b>${esc(l.title)}</b>`}<span>${esc(src)}</span></li>`; }).join('');
+    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : `<b>${esc(l.title)}</b>`}</li>`; }).join('');
 }
 let lSrc = '', lPage = 0; const PER = 24;
 const allLinks = () => [...PICKS.map(p => ({...p, src:'pick'})), ...LINKS.map(l => ({...l, src:'meeting'})),
