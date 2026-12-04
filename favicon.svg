@@ -1,15 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <clipPath id="c"><rect width="64" height="64" rx="14"/></clipPath>
-  <g clip-path="url(#c)">
-    <rect width="64" height="64" fill="#7a0019"/>
-    <circle cx="11" cy="12" r="6" fill="#ffcc33"/>
-    <rect y="44" width="64" height="20" fill="#3f86a6"/>
-    <path d="M12 52 H58" stroke="#bfe0ec" stroke-width="2" stroke-linecap="round" opacity=".7"/>
-    <circle cx="22" cy="23" r="4" fill="#ffcc33"/>
-    <rect x="18.5" y="27.5" width="7" height="10" rx="3" fill="#ffcc33"/>
-    <circle cx="40" cy="23" r="4" fill="#ffcc33"/>
-    <rect x="36.5" y="27.5" width="7" height="10" rx="3" fill="#ffcc33"/>
-    <path d="M47 20 L37 50" stroke="#ffcc33" stroke-width="2.5" stroke-linecap="round"/>
-    <path d="M2 34 Q6 40 12 42 H50 Q57 40 62 34 Q58 47 50 47 H14 Q6 47 2 34 Z" fill="#ffcc33"/>
-  </g>
+  <rect width="64" height="64" rx="12" fill="#7a0019"/>
+  <polygon points="32.0,3.0 36.4,21.4 52.5,11.5 42.6,27.6 61.0,32.0 42.6,36.4 52.5,52.5 36.4,42.6 32.0,61.0 27.6,42.6 11.5,52.5 21.4,36.4 3.0,32.0 21.4,27.6 11.5,11.5 27.6,21.4" fill="#ffcc33"/>
 </svg>
