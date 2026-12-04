@@ -243,6 +243,14 @@ function drawMap(){
 function setRegion(r){ regionFilter = regionFilter === r ? '' : r; drawMap(); }
 
 /* ---------- links (paged, no endless scroll) ---------- */
+/* Home "Featured links" box: Ben's chosen items from Articles and links, in this order (matched by title) */
+const FEATURED = ['Midwest Nice: Ortiz presentation', "Greater Minnesota's Resident Recruitment Advantage", "Getting to Know Minnesota's Rural Resident Recruitment Initiatives", 'MACS Census 2030 resource', 'Moving to the Country: Unpacking the Persistent Increase in Rural Housing Demand'];
+function renderFeatured(){
+  const all = allLinks(), box = $('#home-feat'); if (!box) return;
+  box.innerHTML = FEATURED.map(t => all.find(l => l.title === t)).filter(Boolean).map(l => { const u = safeUrl(l.url);
+    const src = l.src === 'pick' ? l.source || '' : [KIND[l.kind] || 'Link', l.shared_by, l.date ? shortDate(l.date) + ' meeting' : ''].filter(Boolean).join(' · ');
+    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : `<b>${esc(l.title)}</b>`}<span>${esc(src)}</span>${l.note ? `<span class="n">${esc(l.note)}</span>` : ''}</li>`; }).join('');
+}
 let lSrc = '', lPage = 0; const PER = 24;
 const allLinks = () => [...PICKS.map(p => ({...p, src:'pick'})), ...LINKS.map(l => ({...l, src:'meeting'})),
   ...LIVE.additions.filter(a => a.type === 'link').map(a => ({url:a.url, title:a.title, note:a.text, shared_by:a.who, date:a.meeting, kind:'article', src:'meeting'}))];
@@ -534,7 +542,7 @@ $('#a-refresh').addEventListener('click', () => { adminLoad(); loadLive(); });
 $('#a-lock').addEventListener('click', () => { AKEY = ''; ADATA = null; try { sessionStorage.removeItem('rr-admin'); } catch (x) {} $('#a-key').value = ''; $('#a-main').hidden = true; $('#a-login').hidden = false; });
 
 /* ---------- load ---------- */
-function renderAll(){ mergePeople(); buildMeetings(); renderHome(); setupLinkFilters(); renderLinks(); renderFiles(); renderPeople(); drawMap(); setupShare(); route(); }
+function renderAll(){ mergePeople(); buildMeetings(); renderHome(); setupLinkFilters(); renderLinks(); renderFeatured(); renderFiles(); renderPeople(); drawMap(); setupShare(); route(); }
 /* Google Sheets can turn a meeting date into a date-time (2026-12-08T06:00:00.000Z, midnight Central); keep just the day */
 const fixDates = r => { [...(r.updates || []), ...(r.additions || [])].forEach(x => { const s = String(x.meeting || ''); if (/^\d{4}-\d{2}-\d{2}T/.test(s)) x.meeting = s.slice(0, 10); }); return r; };
 async function fetchLive(){

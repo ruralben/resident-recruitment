@@ -119,6 +119,7 @@ select{padding-right:12px;width:auto;max-width:100%}
 .qlinks{display:grid;gap:2px;margin:6px 0 0;padding:0;list-style:none}
 .qlinks a{display:block;padding:6px 0 0;font-weight:600}
 .qlinks span{display:block;color:var(--ink-3);font-size:14px}
+.qlinks span.n{color:var(--ink-2);margin-top:2px}
 .ucards{display:grid;gap:10px}
 .ucard{border-left:4px solid var(--gold);background:var(--surface);border-radius:0 10px 10px 0;padding:10px 14px}
 .ucard p{margin:4px 0 0}
@@ -387,13 +388,9 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
         <p class="note">Second Tuesday of each month, 11:00 am to 12:30 pm Central.</p>
       </div>
       <div class="panel">
-        <h3 data-t="glinks">Group links</h3>
-        <ul class="qlinks">
-          <li><a href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Join on Zoom</a></li>
-          <li><a href="#meetings">Meeting minutes</a><span>Cleaned-up notes for every meeting since 2020</span></li>
-          <li><a href="https://docs.google.com/document/d/1Mq9hexmwY74vRx7lYb8Qxz08SV9EMFTC70xEoh3Y2XA/edit?tab=t.0" target="_blank" rel="noopener">Original minutes</a><span>The group's running Google Doc</span></li>
-          <li><a href="https://drive.google.com/open?id=1A41WHLo0VlD-87gOSkpmJeM3jxesJ_V3" target="_blank" rel="noopener">Shared files</a><span>Google Drive folder</span></li>
-        </ul>
+        <h3 data-t="glinks">Featured links</h3>
+        <ul class="qlinks" id="home-feat"></ul>
+        <p class="note" style="margin:10px 0 0"><a href="#links">All articles and links</a></p>
       </div>
     </div>
     <div style="margin-top:22px">
@@ -511,7 +508,7 @@ footer{padding-block:20px 40px;color:var(--ink-3);font-size:14px;border-top:1px 
   btn.addEventListener('click', function(){ var next = current() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', next); try{ localStorage.setItem(KEY, next); }catch(e){} paint(); });
 })();
 </script>
-<script src="config.js?v=20261204d"></script>
-<script src="app.js?v=20261204d"></script>
+<script src="config.js?v=20261204e"></script>
+<script src="app.js?v=20261204e"></script>
 </body>
 </html>
