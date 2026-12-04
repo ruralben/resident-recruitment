@@ -22,14 +22,16 @@
 "name": "Erik Osberg",
 "org": "Otter Tail County Rural Rebound Initiative",
 "town": "Fergus Falls",
-"region": "central_lakes"
+"region": "central_lakes",
+"org_src": "Otter Tail County Rural Rebound Initiatve Coordinator"
 },
 {
 "name": "Chet Bodin",
 "org": "Minnesota DEED",
 "town": "",
 "region": "Statewide",
-"place": ""
+"place": "",
+"org_src": "Minnesota Department of Employment and Economic Development"
 },
 {
 "name": "Melissa Streich",
@@ -73,7 +75,8 @@
 "name": "Nate Reuss",
 "org": "Mid-Minnesota Development Commission",
 "town": "Willmar",
-"region": "central_lakes"
+"region": "central_lakes",
+"org_src": "Mid-Minnesota Regional Development Commission"
 },
 {
 "name": "Gail Cruikshank",
@@ -111,21 +114,28 @@
 "name": "John Bennett",
 "org": "University of Minnesota Extension",
 "town": "Duluth",
-"region": "lake_superior_north_shore"
+"region": "lake_superior_north_shore",
+"aka": [
+"John B"
+]
 },
 {
 "name": "Neil Linscheid",
 "org": "University of Minnesota Extension",
 "town": "",
 "region": "Statewide",
-"place": ""
+"place": "",
+"aka": [
+"Neil"
+]
 },
 {
 "name": "Ben Winchester",
 "org": "University of Minnesota Extension (convener)",
 "town": "",
 "region": "Statewide",
-"place": ""
+"place": "",
+"org_src": "University of Minnesota Extension"
 },
 {
 "name": "Miriam Kero",
@@ -156,13 +166,15 @@
 "org": "Resident recruitment and talent management researcher",
 "town": "",
 "region": "Researchers",
-"place": ""
+"place": "",
+"org_src": "Resident recruitment / talent management researcher"
 },
 {
 "name": "Brenda Shafer-Pellinen",
 "org": "Arrowhead Area Agency on Aging; Arrowhead Regional Consortium for Healthcare Staffing",
 "town": "Duluth",
-"region": "lake_superior_north_shore"
+"region": "lake_superior_north_shore",
+"org_src": "I am a planner with the Arrowhead Area Agency on Aging and the project manager for the Arrowhead Regional Consortium for Healthcare Staffing"
 },
 {
 "name": "Jim Russell",
@@ -189,7 +201,8 @@
 "org": "University of Minnesota Extension Tourism Center",
 "town": "",
 "region": "Statewide",
-"place": ""
+"place": "",
+"org_src": "University of Minnesota Extension, Tourism Center"
 },
 {
 "name": "Josh Hansen-Connell",
@@ -207,7 +220,8 @@
 "name": "Michelle Marotzke",
 "org": "City of Preston",
 "town": "Preston",
-"region": "bluff_country"
+"region": "bluff_country",
+"org_src": "Economic Development Director"
 },
 {
 "name": "KeKe Stephenson",
@@ -226,7 +240,8 @@
 "org": "Dakota Resources",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "South Dakota"
+"place": "South Dakota",
+"org_src": "(South) Dakota Resources"
 },
 {
 "name": "Kathryn Leys",
@@ -250,19 +265,25 @@
 "name": "Lynn Jenc",
 "org": "Alexandria Public Schools, Hello Alex!",
 "town": "Alexandria",
-"region": "central_lakes"
+"region": "central_lakes",
+"org_src": "Alexandria Public Schools, Hello Alex! initiative"
 },
 {
 "name": "Michelle Landsverk",
 "org": "Advance Thief River; Thief River Falls–Fosston Making It Home",
 "town": "Thief River Falls",
-"region": "red_river_valley"
+"region": "red_river_valley",
+"org_src": "Advance Thief River",
+"aka": [
+"Michelle Landseverk"
+]
 },
 {
 "name": "Brittany Rolf",
 "org": "Welcoming Communities in Pennington County",
 "town": "Thief River Falls",
-"region": "red_river_valley"
+"region": "red_river_valley",
+"org_src": "Welcoming Communities in Pennington County."
 },
 {
 "name": "Aiden Opatz",
@@ -287,19 +308,22 @@
 "name": "Carol Burr",
 "org": "Bois Forte Band of Chippewa, Planning and Community Development",
 "town": "Nett Lake",
-"region": "north_lakes"
+"region": "north_lakes",
+"org_src": "Bois Forte Band of Chippewa, Planning and CD Director"
 },
 {
 "name": "Vondalee Carr",
 "org": "Bois Forte Band of Chippewa, 477 Program",
 "town": "Nett Lake",
-"region": "north_lakes"
+"region": "north_lakes",
+"org_src": "Bois Forte Band of Chippewa, 477 Director"
 },
 {
 "name": "Betsy Olivanti",
 "org": "City of Hibbing Economic Development",
 "town": "Hibbing",
-"region": "iron_range"
+"region": "iron_range",
+"org_src": "Hibbing Economic Development Director"
 },
 {
 "name": "Jessica Miller",
@@ -312,32 +336,37 @@
 "name": "Renee Cardarelle",
 "org": "Cardarelle Consulting, Twin Cities",
 "town": "Minneapolis",
-"region": "minneapolis_st_paul_metro"
+"region": "minneapolis_st_paul_metro",
+"org_src": "Twin Cities"
 },
 {
 "name": "Brenda Bauman",
 "org": "Warroad Making It Home",
 "town": "Warroad",
-"region": "north_lakes"
+"region": "north_lakes",
+"org_src": "Warroad Making it Home"
 },
 {
 "name": "Kristin Eggerling",
 "org": "Hallock Making It Home",
 "town": "Hallock",
-"region": "red_river_valley"
+"region": "red_river_valley",
+"org_src": "Hallock Making it Home"
 },
 {
 "name": "Cristina Ortiz",
 "org": "University of Minnesota Morris (December 2024 guest)",
 "town": "Morris",
-"region": "central_lakes"
+"region": "central_lakes",
+"org_src": "https://morris.umn.edu/directory/cristina-ortiz"
 },
 {
 "name": "Danielle Piraino",
 "org": "University of Minnesota Southeast Regional Sustainable Development Partnership",
 "town": "",
 "region": "bluff_country",
-"place": "Southeast Minnesota"
+"place": "Southeast Minnesota",
+"org_src": "University of Minnesota SERSDP"
 },
 {
 "name": "Frances Fyten",
@@ -403,7 +432,8 @@
 "org": "Minnesota Star Tribune",
 "town": "",
 "region": "Press",
-"place": ""
+"place": "",
+"org_src": "Star Tribune"
 },
 {
 "name": "Sheri Wegner",

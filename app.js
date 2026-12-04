@@ -14,7 +14,8 @@ const rank = id => { const i = ORDER.indexOf(id); return i < 0 ? 99 : i; };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 
 let MIN = [], LINKS = [], PICKS = [], PEOPLE = [], GEO = null, FILES = null, EVENTS = [];
-let LIVE = {updates: [], additions: []};
+let LIVE = {updates: [], additions: [], people: null};
+let PEOPLE_BASE = [];      // data/participants.json: cleaned names, organizations and home towns
 let MEET = [];            // every meeting: past (minutes), upcoming (schedule) and any date Ben added
 let FILEMAP = {};         // meeting date -> files shared then
 
@@ -158,7 +159,7 @@ function renderHome(){
   const meets = UPCOMING.filter((d, i) => i === 0 || d <= lim).map(d => ({k: iso(d), d, meet: true}));
   const evs = (EVENTS || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && (e.until || e.date) >= today() && e.date <= iso(lim)).map(e => ({k: e.date, d: new Date(e.date + 'T12:00'), e}));
   $('#sched').innerHTML = [...meets, ...evs].sort((a, b) => a.k.localeCompare(b.k)).map(({k, d, e}) => { const box = `<div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3).toUpperCase()}</span></div>`;
-    if (e) { const u = safeUrl(e.url), t = esc(e.title || 'Event'); return `<li class="ev">${box}<div><span class="evtag">Event</span> ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<b>${t}</b>`}<div class="s">${[d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'}) + (e.time ? ', ' + e.time : ''), e.where, e.host && e.host !== e.title ? e.host : ''].filter(Boolean).map(esc).join(' · ')}</div></div></li>`; }
+    if (e) { const u = safeUrl(e.url), t = esc(e.title || 'Event'); return `<li class="ev">${box}<div><span class="evtag">Event</span> ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<b>${t}</b>`}<div class="s">${[e.time, e.where].filter(Boolean).map(esc).join(' · ')}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener" class="evlink">Details</a>` : ''}</div></div></li>`; }
     return `<li>${box}<div><a href="#meetings/${k}">${esc(d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</a><div class="s">${(n => n ? `<a href="#meetings/${k}" style="font-weight:400">${n} member update${n === 1 ? '' : 's'}</a>` : '11:00 am – 12:30 pm')(LIVE.updates.filter(u => u.meeting === k).length)}</div></div></li>`; }).join('');
   const nx = iso(UPCOMING[0]), isToday = nx === today(), nag = agendaFor(nx);
   $('#next-agenda').hidden = !nag;
@@ -282,6 +283,27 @@ function renderFiles(){
 }
 
 /* ---------- people ---------- */
+/* Ben's People Google Sheet is the master list (names and organizations; read through Apps Script, emails never leave it).
+   Each sheet row is matched to data/participants.json by name or the sheet's spelling (aka) to get the home town.
+   The cleaned organization is used while the sheet still has the text it was cleaned from (org_src); a new sheet value wins.
+   Optional sheet columns Town and Region place new people; otherwise they go under Other. */
+function mergePeople(){
+  if (!LIVE.people) { PEOPLE = PEOPLE_BASE; return; }
+  const key = s => String(s || '').toLowerCase().replace(/[^a-z]/g, ''), idx = {};
+  PEOPLE_BASE.forEach(p => [p.name, ...(p.aka || [])].forEach(n => { idx[key(n)] = p; }));
+  const regs = GEO ? GEO.regions : [], groups = ['Statewide','National','Beyond Minnesota','Researchers','Press','Other'];
+  const regionOf = v => { const k = key(v); if (!k) return ''; const r = regs.find(r => key(r.id) === k || key(r.name) === k); return r ? r.id : groups.find(g => key(g) === k) || ''; };
+  const seen = new Set();
+  PEOPLE = LIVE.people.map(r => {
+    const s = idx[key(r.name)]; if (s && seen.has(s)) return null; if (s) seen.add(s);
+    const raw = String(r.org || '').trim(), org = !raw || /^https?:/i.test(raw) || (s && (raw === s.org_src || raw === s.org)) ? (s ? s.org : '') : raw;
+    const town = String(r.town || '').trim(), reg = regionOf(r.region), t = GEO && GEO.towns[town];
+    const loc = t ? {town, region:t.r, place:''}                                                   // a mapped town from the sheet
+      : town || reg ? {town:'', region:reg || (s ? s.region : 'Other'), place:town}                  // an unmapped town and/or a region
+      : s ? {town:s.town, region:s.region, place:s.place || ''} : {town:'', region:'Other', place:''};
+    return {name: s ? s.name : String(r.name).trim(), org, ...loc};
+  }).filter(Boolean);
+}
 function renderPeople(){
   const q = $('#p-q').value.trim().toLowerCase();
   const list = PEOPLE.filter(p => !q || [p.name, p.org, p.town, p.place].join(' ').toLowerCase().includes(q));
@@ -511,13 +533,13 @@ $('#a-refresh').addEventListener('click', () => { adminLoad(); loadLive(); });
 $('#a-lock').addEventListener('click', () => { AKEY = ''; ADATA = null; try { sessionStorage.removeItem('rr-admin'); } catch (x) {} $('#a-key').value = ''; $('#a-main').hidden = true; $('#a-login').hidden = false; });
 
 /* ---------- load ---------- */
-function renderAll(){ buildMeetings(); renderHome(); setupLinkFilters(); renderLinks(); renderFiles(); renderPeople(); drawMap(); setupShare(); route(); }
+function renderAll(){ mergePeople(); buildMeetings(); renderHome(); setupLinkFilters(); renderLinks(); renderFiles(); renderPeople(); drawMap(); setupShare(); route(); }
 /* Google Sheets can turn a meeting date into a date-time (2026-12-08T06:00:00.000Z, midnight Central); keep just the day */
 const fixDates = r => { [...(r.updates || []), ...(r.additions || [])].forEach(x => { const s = String(x.meeting || ''); if (/^\d{4}-\d{2}-\d{2}T/.test(s)) x.meeting = s.slice(0, 10); }); return r; };
 async function fetchLive(){
   const r = fixDates(await fetch(`${API}?action=public&t=${Date.now()}`).then(r => r.json()));
   if (!r.ok) return false;
-  const next = {updates:r.updates || [], additions:r.additions || []}, changed = JSON.stringify(next) !== JSON.stringify(LIVE);
+  const next = {updates:r.updates || [], additions:r.additions || [], people:Array.isArray(r.people) && r.people.length ? r.people : null}, changed = JSON.stringify(next) !== JSON.stringify(LIVE);
   LIVE = next; return changed;
 }
 async function loadLive(){
@@ -529,7 +551,7 @@ async function refreshLive(){
   if (!API) return;
   try { if (!(await fetchLive())) return; } catch (e) { return; }
   const y = window.scrollY, h = decodeURIComponent(location.hash.slice(1)).split('/')[0];
-  buildMeetings(); renderHome(); setupLinkFilters(); renderLinks();
+  mergePeople(); buildMeetings(); renderHome(); setupLinkFilters(); renderLinks(); renderPeople(); drawMap();
   if (h === 'meetings') showMeeting(curMeeting);
   window.scrollTo(0, y);
 }
@@ -539,6 +561,6 @@ const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.js
 /* data files carry the same ?v= as app.js in index.html, so a new version reaches visitors right away */
 const DV = ((document.querySelector('script[src^="app.js"]') || {}).src || '').split('v=')[1] || '';
 Promise.all([...['minutes','links','picks','participants','regions','files'].map(n => get(`data/${n}.json${DV ? '?v=' + DV : ''}`)), get(`data/events.json${DV ? '?v=' + DV : ''}`).catch(() => [])])
-  .then(([mi, li, pk, pe, geo, fi, ev]) => { MIN = mi; LINKS = li; PICKS = pk; PEOPLE = pe; GEO = geo; FILES = fi; EVENTS = ev; renderAll(); loadLive(); })
+  .then(([mi, li, pk, pe, geo, fi, ev]) => { MIN = mi; LINKS = li; PICKS = pk; PEOPLE_BASE = pe; PEOPLE = pe; GEO = geo; FILES = fi; EVENTS = ev; renderAll(); loadLive(); })
   .catch(() => { $('#m-detail').innerHTML = '<p class="empty">The page data could not be loaded. Please reload.</p>'; route(); });
 }

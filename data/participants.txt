@@ -1,8 +1,17 @@
 CODEBOOK: participants.json
 People on the group's member list (Google Sheet 16wn_adivbRv9gr36m-DIo__2om55-wfWbqvIP4P-6rw). Names and organizations only; email addresses are deliberately left out.
 Built by build/build_static.py. One duplicate merged (Michelle Landsverk / Landseverk).
-  name     as listed on the sheet
+
+The Google Sheet is the master list. When the Apps Script can read it, the site builds the People page and map from the
+sheet each time it loads (and once a minute), and uses this file only to fill in what the sheet does not have: cleaned
+names and organizations, and home towns. Anyone not on the sheet is left off. If the sheet cannot be read, the site
+shows this file as is.
+
+  name     cleaned name (the sheet's spelling, if different, is in aka)
   org      organization (lightly cleaned)
   town     home town of the organization (Claude's assignment; blank for statewide or out-of-state)
   region   Explore Minnesota travel region id (see regions.json), or a group: Statewide, National, Beyond Minnesota, Researchers, Press, Other
   place    state for out-of-state participants (Montana, South Dakota, Nebraska), or an area label (e.g. "Southeast Minnesota") for someone tied to a travel region but no single town (no map pin)
+  aka      optional list: other spellings of the name on the sheet (e.g. "John B" for John Bennett), used to match sheet rows
+  org_src  optional: the sheet's organization text that org was cleaned from (as of December 4, 2026). While the sheet still
+           says this, the site shows the cleaned org; once the sheet says something else, the sheet's text is shown.
