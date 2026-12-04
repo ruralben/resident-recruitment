@@ -13,7 +13,7 @@ const ORDER = ['red_river_valley','north_lakes','iron_range','lake_superior_nort
 const rank = id => { const i = ORDER.indexOf(id); return i < 0 ? 99 : i; };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 
-let MIN = [], LINKS = [], PICKS = [], PEOPLE = [], GEO = null, FILES = null;
+let MIN = [], LINKS = [], PICKS = [], PEOPLE = [], GEO = null, FILES = null, EVENTS = [];
 let LIVE = {updates: [], additions: []};
 let MEET = [];            // every meeting: past (minutes), upcoming (schedule) and any date Ben added
 let FILEMAP = {};         // meeting date -> files shared then
@@ -154,7 +154,12 @@ totop.addEventListener('click', () => window.scrollTo({top:0, behavior:'smooth'}
 function renderHome(){
   const wd = d => d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'});
   $('#next-when').textContent = wd(UPCOMING[0]);
-  $('#sched').innerHTML = UPCOMING.map(d => `<li><div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3).toUpperCase()}</span></div><div><a href="#meetings/${iso(d)}">${esc(d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</a><div class="s">${(n => n ? `<a href="#meetings/${iso(d)}" style="font-weight:400">${n} member update${n === 1 ? '' : 's'}</a>` : '11:00 am – 12:30 pm')(LIVE.updates.filter(u => u.meeting === iso(d)).length)}</div></div></li>`).join('');
+  const lim = new Date(); lim.setMonth(lim.getMonth() + 3);
+  const meets = UPCOMING.filter((d, i) => i === 0 || d <= lim).map(d => ({k: iso(d), d, meet: true}));
+  const evs = (EVENTS || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && (e.until || e.date) >= today() && e.date <= iso(lim)).map(e => ({k: e.date, d: new Date(e.date + 'T12:00'), e}));
+  $('#sched').innerHTML = [...meets, ...evs].sort((a, b) => a.k.localeCompare(b.k)).map(({k, d, e}) => { const box = `<div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3).toUpperCase()}</span></div>`;
+    if (e) { const u = safeUrl(e.url), t = esc(e.title || 'Event'); return `<li class="ev">${box}<div><span class="evtag">Event</span> ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<b>${t}</b>`}<div class="s">${[d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric'}) + (e.time ? ', ' + e.time : ''), e.where, e.host && e.host !== e.title ? e.host : ''].filter(Boolean).map(esc).join(' · ')}</div></div></li>`; }
+    return `<li>${box}<div><a href="#meetings/${k}">${esc(d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</a><div class="s">${(n => n ? `<a href="#meetings/${k}" style="font-weight:400">${n} member update${n === 1 ? '' : 's'}</a>` : '11:00 am – 12:30 pm')(LIVE.updates.filter(u => u.meeting === k).length)}</div></div></li>`; }).join('');
   const nx = iso(UPCOMING[0]), isToday = nx === today(), nag = agendaFor(nx);
   $('#next-agenda').hidden = !nag;
   if (nag) $('#next-agenda').innerHTML = `<a href="#meetings/${nx}" style="color:#fff;font-weight:700">See the agenda</a>${nag.title ? ': ' + esc(nag.title) : ''}`;
@@ -533,7 +538,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
 /* data files carry the same ?v= as app.js in index.html, so a new version reaches visitors right away */
 const DV = ((document.querySelector('script[src^="app.js"]') || {}).src || '').split('v=')[1] || '';
-Promise.all(['minutes','links','picks','participants','regions','files'].map(n => get(`data/${n}.json${DV ? '?v=' + DV : ''}`)))
-  .then(([mi, li, pk, pe, geo, fi]) => { MIN = mi; LINKS = li; PICKS = pk; PEOPLE = pe; GEO = geo; FILES = fi; renderAll(); loadLive(); })
+Promise.all([...['minutes','links','picks','participants','regions','files'].map(n => get(`data/${n}.json${DV ? '?v=' + DV : ''}`)), get(`data/events.json${DV ? '?v=' + DV : ''}`).catch(() => [])])
+  .then(([mi, li, pk, pe, geo, fi, ev]) => { MIN = mi; LINKS = li; PICKS = pk; PEOPLE = pe; GEO = geo; FILES = fi; EVENTS = ev; renderAll(); loadLive(); })
   .catch(() => { $('#m-detail').innerHTML = '<p class="empty">The page data could not be loaded. Please reload.</p>'; route(); });
 }
