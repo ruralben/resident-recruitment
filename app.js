@@ -251,7 +251,8 @@ function renderFeatured(){
   const when = l => { if (l.date) return l.date; const t = String(l.source || ''), y = (t.match(/\b(19|20)\d{2}\b/) || [''])[0], m = MON.findIndex(n => t.includes(n));
     return y ? `${y}-${String(m + 1 || 0).padStart(2, '0')}` : ''; };
   box.innerHTML = FEATURED.map(t => all.find(l => l.title === t)).filter(Boolean).sort((a, b) => when(b).localeCompare(when(a))).map(l => { const u = safeUrl(l.url);
-    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : `<b>${esc(l.title)}</b>`}</li>`; }).join('');
+    const src = l.src === 'pick' ? l.source || '' : [KIND[l.kind] || 'Link', l.shared_by, l.date ? shortDate(l.date) + ' meeting' : ''].filter(Boolean).join(' · ');
+    return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : `<b>${esc(l.title)}</b>`}<span>${esc(src)}</span></li>`; }).join('');
 }
 let lSrc = '', lPage = 0; const PER = 24;
 const allLinks = () => [...PICKS.map(p => ({...p, src:'pick'})), ...LINKS.map(l => ({...l, src:'meeting'})),
