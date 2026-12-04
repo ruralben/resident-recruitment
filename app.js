@@ -243,11 +243,14 @@ function drawMap(){
 function setRegion(r){ regionFilter = regionFilter === r ? '' : r; drawMap(); }
 
 /* ---------- links (paged, no endless scroll) ---------- */
-/* Home "Featured links" box: Ben's chosen items from Articles and links, in this order (matched by title) */
+/* Home "Featured links" box: Ben's chosen items from Articles and links (matched by title), newest first */
 const FEATURED = ['Midwest Nice: Ortiz presentation', "Greater Minnesota's Resident Recruitment Advantage", "Getting to Know Minnesota's Rural Resident Recruitment Initiatives", 'MACS Census 2030 resource', 'Moving to the Country: Unpacking the Persistent Increase in Rural Housing Demand'];
 function renderFeatured(){
   const all = allLinks(), box = $('#home-feat'); if (!box) return;
-  box.innerHTML = FEATURED.map(t => all.find(l => l.title === t)).filter(Boolean).map(l => { const u = safeUrl(l.url);
+  /* newest first: a meeting link's date, or the month and year in a pick's source (e.g. "September 2021") */
+  const when = l => { if (l.date) return l.date; const t = String(l.source || ''), y = (t.match(/\b(19|20)\d{2}\b/) || [''])[0], m = MON.findIndex(n => t.includes(n));
+    return y ? `${y}-${String(m + 1 || 0).padStart(2, '0')}` : ''; };
+  box.innerHTML = FEATURED.map(t => all.find(l => l.title === t)).filter(Boolean).sort((a, b) => when(b).localeCompare(when(a))).map(l => { const u = safeUrl(l.url);
     return `<li>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l.title)}</a>` : `<b>${esc(l.title)}</b>`}</li>`; }).join('');
 }
 let lSrc = '', lPage = 0; const PER = 24;
