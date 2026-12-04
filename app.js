@@ -157,8 +157,9 @@ function renderHome(){
   $('#next-when').textContent = wd(UPCOMING[0]);
   const lim = new Date(); lim.setMonth(lim.getMonth() + 3);
   const meets = UPCOMING.filter((d, i) => i === 0 || d <= lim).map(d => ({k: iso(d), d, meet: true}));
-  const evs = (EVENTS || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && (e.until || e.date) >= today() && e.date <= iso(lim)).map(e => ({k: e.date, d: new Date(e.date + 'T12:00'), e}));
-  $('#sched').innerHTML = [...meets, ...evs].sort((a, b) => a.k.localeCompare(b.k)).map(({k, d, e}) => { const box = `<div class="d"><b>${d.getDate()}</b><span>${MON[d.getMonth()].slice(0,3).toUpperCase()}</span></div>`;
+  const evs = (EVENTS || []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e.date || '') && (e.until || e.end || e.date) >= today() && e.date <= iso(lim)).map(e => ({k: e.date, d: new Date(e.date + 'T12:00'), e}));
+  $('#sched').innerHTML = [...meets, ...evs].sort((a, b) => a.k.localeCompare(b.k)).map(({k, d, e}) => { const end = e && /^\d{4}-\d{2}-\d{2}$/.test(e.end || '') && e.end > e.date ? +e.end.slice(8) : 0;
+    const box = `<div class="d"><b${end ? ' class="rng"' : ''}>${d.getDate()}${end ? '–' + end : ''}</b><span>${MON[d.getMonth()].slice(0,3).toUpperCase()}</span></div>`;
     if (e) { const u = safeUrl(e.url), t = esc(e.title || 'Event'); return `<li class="ev">${box}<div><span class="evtag">Event</span> ${u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<b>${t}</b>`}<div class="s">${[e.time, e.where].filter(Boolean).map(esc).join(' · ')}${u ? ` · <a href="${esc(u)}" target="_blank" rel="noopener" class="evlink">Details</a>` : ''}</div></div></li>`; }
     return `<li>${box}<div><a href="#meetings/${k}">${esc(d.toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}))}</a><div class="s">${(n => n ? `<a href="#meetings/${k}" style="font-weight:400">${n} member update${n === 1 ? '' : 's'}</a>` : '11:00 am – 12:30 pm')(LIVE.updates.filter(u => u.meeting === k).length)}</div></div></li>`; }).join('');
   const nx = iso(UPCOMING[0]), isToday = nx === today(), nag = agendaFor(nx);

@@ -4,14 +4,15 @@ Member and partner events shown in the "Coming up" box on the Home page, mixed i
 with the group's monthly meetings. One object per event.
 
 Fields
-  date   Event date, YYYY-MM-DD.
+  date   Event date (first day), YYYY-MM-DD.
+  end    Last day of a multi-day event, YYYY-MM-DD. Optional.
   time   Start time as shown on the page (for example "5:00 pm"). Optional.
   title  Event name.
   where  Venue and town. Optional.
   host   Organization hosting it. Optional.
   url    Web address for details (https only). Optional.
   until  Last day the event shows, YYYY-MM-DD. It drops off the page the day after.
-         Optional; defaults to the event date.
+         Optional; defaults to the end date, or the event date.
 
 Source: entered by hand from member updates (first entry: Miriam Kero, Hello, Range!, update for the
-December 8, 2026 meeting). Copied to site\data by build\build_site.py.
+December 8, 2026 meeting) and from the Home page (Explore Minnesota Tourism Conference, January 27-28, 2027). Copied to site\data by build\build_site.py.
