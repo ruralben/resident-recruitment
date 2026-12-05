@@ -300,14 +300,14 @@ function renderFiles(){
    The cleaned organization is used while the sheet still has the text it was cleaned from (org_src); a new sheet value wins.
    Optional sheet columns Town and Region place new people; otherwise they go under Other. */
 function mergePeople(){
-  if (!LIVE.people) { PEOPLE = PEOPLE_BASE; return; }
+  if (!LIVE.people) { PEOPLE = PEOPLE_BASE.filter(p => !p.hide); return; }
   const key = s => String(s || '').toLowerCase().replace(/[^a-z]/g, ''), idx = {};
   PEOPLE_BASE.forEach(p => [p.name, ...(p.aka || [])].forEach(n => { idx[key(n)] = p; }));
   const regs = GEO ? GEO.regions : [], groups = ['Statewide','National','Beyond Minnesota','Researchers','Press','Other'];
   const regionOf = v => { const k = key(v); if (!k) return ''; const r = regs.find(r => key(r.id) === k || key(r.name) === k); return r ? r.id : groups.find(g => key(g) === k) || ''; };
   const seen = new Set();
   PEOPLE = LIVE.people.map(r => {
-    const s = idx[key(r.name)]; if (s && seen.has(s)) return null; if (s) seen.add(s);
+    const s = idx[key(r.name)]; if (s && (s.hide || seen.has(s))) return null; if (s) seen.add(s);
     const raw = String(r.org || '').trim(), org = !raw || /^https?:/i.test(raw) || (s && (raw === s.org_src || raw === s.org)) ? (s ? s.org : '') : raw;
     const town = String(r.town || '').trim(), reg = regionOf(r.region), t = GEO && GEO.towns[town];
     const loc = t ? {town, region:t.r, place:''}                                                   // a mapped town from the sheet
@@ -316,13 +316,14 @@ function mergePeople(){
     return {name: s ? s.name : String(r.name).trim(), org, ...loc};
   }).filter(Boolean);
 }
+const byLast = (a, b) => { const k = n => { const w = String(n).trim().split(/\s+/); return (w[w.length - 1] + ' ' + w.join(' ')).toLowerCase(); }; return k(a.name).localeCompare(k(b.name)); };   // last name, then full name
 function renderPeople(){
   const q = $('#p-q').value.trim().toLowerCase();
   const list = PEOPLE.filter(p => !q || [p.name, p.org, p.town, p.place].join(' ').toLowerCase().includes(q));
   $('#p-count').textContent = `${list.length} of ${PEOPLE.length} people`;
   const col = {}; (GEO ? GEO.regions : []).forEach(r => col[r.id] = r.color);
   const groups = [...(GEO ? [...GEO.regions].sort((a, b) => rank(a.id) - rank(b.id)).map(r => [r.id, r.name]) : []), ['Statewide','Statewide'], ['National','National'], ['Beyond Minnesota','Beyond Minnesota'], ['Researchers','Researchers'], ['Press','Press'], ['Other','Other']];
-  $('#p-list').innerHTML = groups.map(([id, name]) => { const ps = list.filter(p => p.region === id); if (!ps.length) return '';
+  $('#p-list').innerHTML = groups.map(([id, name]) => { const ps = list.filter(p => p.region === id).sort(byLast); if (!ps.length) return '';
     return `<div class="pg"><h3>${id === 'Statewide' ? '<i class="flag" role="img" aria-label="Minnesota state flag"></i>' : col[id] ? `<i style="background:${esc(col[id])}"></i>` : ''}${esc(name)}</h3><ul>${ps.map(p => `<li><b>${esc(p.name)}</b>${p.org ? `<br><span>${esc(p.org)}${p.town ? ', ' + esc(p.town) : p.place ? ', ' + esc(p.place) : ''}</span>` : ''}</li>`).join('')}</ul></div>`; }).join('') || '<p class="empty">No one matches.</p>';
 }
 $('#p-q').addEventListener('input', renderPeople);
@@ -573,6 +574,6 @@ const get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.js
 /* data files carry the same ?v= as app.js in index.html, so a new version reaches visitors right away */
 const DV = ((document.querySelector('script[src^="app.js"]') || {}).src || '').split('v=')[1] || '';
 Promise.all([...['minutes','links','picks','participants','regions','files'].map(n => get(`data/${n}.json${DV ? '?v=' + DV : ''}`)), get(`data/events.json${DV ? '?v=' + DV : ''}`).catch(() => [])])
-  .then(([mi, li, pk, pe, geo, fi, ev]) => { MIN = mi; LINKS = li; PICKS = pk; PEOPLE_BASE = pe; PEOPLE = pe; GEO = geo; FILES = fi; EVENTS = ev; renderAll(); loadLive(); })
+  .then(([mi, li, pk, pe, geo, fi, ev]) => { MIN = mi; LINKS = li; PICKS = pk; PEOPLE_BASE = pe; PEOPLE = pe.filter(p => !p.hide); GEO = geo; FILES = fi; EVENTS = ev; renderAll(); loadLive(); })
   .catch(() => { $('#m-detail').innerHTML = '<p class="empty">The page data could not be loaded. Please reload.</p>'; route(); });
 }

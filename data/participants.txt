@@ -15,3 +15,5 @@ shows this file as is.
   aka      optional list: other spellings of the name on the sheet (e.g. "John B" for John Bennett), used to match sheet rows
   org_src  optional: the sheet's organization text that org was cleaned from (as of December 4, 2026). While the sheet still
            says this, the site shows the cleaned org; once the sheet says something else, the sheet's text is shown.
+  hide     optional: true keeps the person off the People list and map, even if the People sheet still lists them
+           (December 2026: eight Nebraska partners, all but Jeff Yost).

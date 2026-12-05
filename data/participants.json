@@ -101,8 +101,8 @@
 "name": "Brandon Hofstedt",
 "org": "University of Minnesota Extension",
 "town": "",
-"region": "Statewide",
-"place": ""
+"region": "minneapolis_st_paul_metro",
+"place": "Twin Cities"
 },
 {
 "name": "DeeDee LeMier",
@@ -122,9 +122,8 @@
 {
 "name": "Neil Linscheid",
 "org": "University of Minnesota Extension",
-"town": "",
-"region": "Statewide",
-"place": "",
+"town": "St. Cloud",
+"region": "central_lakes",
 "aka": [
 "Neil"
 ]
@@ -132,9 +131,8 @@
 {
 "name": "Ben Winchester",
 "org": "University of Minnesota Extension (convener)",
-"town": "",
-"region": "Statewide",
-"place": "",
+"town": "St. Cloud",
+"region": "central_lakes",
 "org_src": "University of Minnesota Extension"
 },
 {
@@ -193,15 +191,15 @@
 "name": "Lauren Bennett McGinty",
 "org": "Explore Minnesota",
 "town": "",
-"region": "Statewide",
-"place": ""
+"region": "minneapolis_st_paul_metro",
+"place": "Twin Cities"
 },
 {
 "name": "Xinyi Qian",
 "org": "University of Minnesota Extension Tourism Center",
 "town": "",
-"region": "Statewide",
-"place": "",
+"region": "minneapolis_st_paul_metro",
+"place": "Twin Cities",
 "org_src": "University of Minnesota Extension, Tourism Center"
 },
 {
@@ -372,15 +370,15 @@
 "name": "Frances Fyten",
 "org": "Explore Minnesota",
 "town": "",
-"region": "Statewide",
-"place": ""
+"region": "minneapolis_st_paul_metro",
+"place": "Twin Cities"
 },
 {
 "name": "Karina Hill",
 "org": "Explore Minnesota",
 "town": "",
-"region": "Statewide",
-"place": ""
+"region": "minneapolis_st_paul_metro",
+"place": "Twin Cities"
 },
 {
 "name": "Cory Hepola",
@@ -418,8 +416,8 @@
 "name": "Padma Kannan",
 "org": "University of Minnesota Extension",
 "town": "",
-"region": "Statewide",
-"place": ""
+"region": "minneapolis_st_paul_metro",
+"place": "Twin Cities"
 },
 {
 "name": "Maddi Clavin",
@@ -445,7 +443,7 @@
 "name": "Hope Williams",
 "org": "",
 "town": "",
-"region": "Other",
+"region": "central_lakes",
 "place": ""
 },
 {
@@ -460,56 +458,64 @@
 "org": "Nebraska partners",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "Nebraska"
+"place": "Nebraska",
+"hide": true
 },
 {
 "name": "Will Andresen",
 "org": "Nebraska partners",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "Nebraska"
+"place": "Nebraska",
+"hide": true
 },
 {
 "name": "Kara Asmus",
 "org": "Nebraska partners",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "Nebraska"
+"place": "Nebraska",
+"hide": true
 },
 {
 "name": "Becky Boesen",
 "org": "Nebraska partners",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "Nebraska"
+"place": "Nebraska",
+"hide": true
 },
 {
 "name": "Cindy Huff",
 "org": "Nebraska partners",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "Nebraska"
+"place": "Nebraska",
+"hide": true
 },
 {
 "name": "Nicole Sedlacek",
 "org": "Nebraska partners",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "Nebraska"
+"place": "Nebraska",
+"hide": true
 },
 {
 "name": "Anders Olson",
 "org": "Nebraska partners",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "Nebraska"
+"place": "Nebraska",
+"hide": true
 },
 {
 "name": "Matt Sehnert",
 "org": "Nebraska partners",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "Nebraska"
+"place": "Nebraska",
+"hide": true
 },
 {
 "name": "Jeff Yost",
