@@ -112,6 +112,9 @@ function agendaFor(date, src){
   let items = []; try { items = JSON.parse(a.text || '[]'); } catch (e) {}
   return Array.isArray(items) && items.length ? {title: a.title || '', items} : null;
 }
+/* true when the minutes already hold an update from this person: full name anywhere in 'who', or a first-name-only 'who' */
+const inMinutes = (name, ups) => { const k = x => String(x || '').toLowerCase().replace(/[^a-z ]/g, '').trim(), n = k(name), first = n.split(' ')[0];
+  return !!n && (ups || []).some(u => { const w = k(u.who); return w.includes(n) || w === first; }); };
 /* everything known about one meeting, official record plus live additions */
 function fullMeeting(date){
   const m = MEET.find(x => x.date === date); if (!m) return null;
@@ -123,7 +126,7 @@ function fullMeeting(date){
     summary: [m.summary, meta && meta.text].filter(Boolean).join(' '),
     updates: [...(m.updates || []), ...add.filter(a => a.type === 'update').map(a => ({who:a.who, org:a.org, text:a.text, link:a.url, added:true})),
               ...ups.filter(u => u.status === 'minuted').map(u => ({who:u.name, org:[u.org, u.town].filter(Boolean).join(', '), text:u.text, link:u.link, added:true}))],
-    member: ups.filter(u => u.status === 'approved'),
+    member: ups.filter(u => u.status === 'approved' && !inMinutes(u.name, m.updates)),   // someone already in the minutes is not repeated
     agenda: agendaFor(date),
     discussion: [...(m.discussion || []), ...add.filter(a => a.type === 'note').map(a => [a.title, a.text].filter(Boolean).join(': '))],
     links: [...(m.links || []), ...add.filter(a => a.type === 'link').map(a => ({url:a.url, title:a.title || a.url, shared_by:a.who, note:a.text}))],
