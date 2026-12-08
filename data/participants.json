@@ -14,7 +14,7 @@
 },
 {
 "name": "Beth Pierce",
-"org": "Hello Range!",
+"org": "Discover the Range (Iron Range Tourism Bureau)",
 "town": "Hibbing",
 "region": "iron_range"
 },
@@ -41,10 +41,11 @@
 },
 {
 "name": "Della Ludwig",
-"org": "DEED Workforce Strategy Consultant",
+"org": "Minnesota DEED",
 "town": "",
 "region": "Statewide",
-"place": ""
+"place": "",
+"org_src": "Minnesota Department of Employment and Economic Development"
 },
 {
 "name": "Dawn Hegland",
@@ -80,7 +81,7 @@
 },
 {
 "name": "Gail Cruikshank",
-"org": "Greater St. Cloud Development Corporation",
+"org": "Greater St. Cloud",
 "town": "St. Cloud",
 "region": "central_lakes"
 },
@@ -191,8 +192,8 @@
 "name": "Lauren Bennett McGinty",
 "org": "Explore Minnesota",
 "town": "",
-"region": "minneapolis_st_paul_metro",
-"place": "Twin Cities"
+"region": "Statewide",
+"place": ""
 },
 {
 "name": "Xinyi Qian",
@@ -239,7 +240,7 @@
 "town": "",
 "region": "Beyond Minnesota",
 "place": "South Dakota",
-"org_src": "(South) Dakota Resources"
+"org_src": "Dakota Resources (Renner, SD)"
 },
 {
 "name": "Kathryn Leys",
@@ -278,10 +279,9 @@
 },
 {
 "name": "Brittany Rolf",
-"org": "Welcoming Communities in Pennington County",
+"org": "Welcoming Communities, Advance Thief River",
 "town": "Thief River Falls",
-"region": "red_river_valley",
-"org_src": "Welcoming Communities in Pennington County."
+"region": "red_river_valley"
 },
 {
 "name": "Aiden Opatz",
@@ -304,10 +304,10 @@
 },
 {
 "name": "Carol Burr",
-"org": "Bois Forte Band of Chippewa, Planning and Community Development",
+"org": "Bois Forte Band of Chippewa, Planning and Housing",
 "town": "Nett Lake",
 "region": "north_lakes",
-"org_src": "Bois Forte Band of Chippewa, Planning and CD Director"
+"org_src": "Bois Forte Band of Chippewa, Planning and Housing Director"
 },
 {
 "name": "Vondalee Carr",
@@ -318,17 +318,18 @@
 },
 {
 "name": "Betsy Olivanti",
-"org": "City of Hibbing Economic Development",
+"org": "City of Hibbing Community Development",
 "town": "Hibbing",
 "region": "iron_range",
-"org_src": "Hibbing Economic Development Director"
+"org_src": "Hibbing Community Development Director"
 },
 {
 "name": "Jessica Miller",
-"org": "DEED Workforce Strategy Consultant",
+"org": "Minnesota DEED",
 "town": "",
 "region": "Statewide",
-"place": ""
+"place": "",
+"org_src": "Minnesota Department of Employment and Economic Development"
 },
 {
 "name": "Renee Cardarelle",
@@ -338,11 +339,14 @@
 "org_src": "Twin Cities"
 },
 {
-"name": "Brenda Bauman",
+"name": "Brenda Baumann",
 "org": "Warroad Making It Home",
 "town": "Warroad",
 "region": "north_lakes",
-"org_src": "Warroad Making it Home"
+"org_src": "Warroad Making it Home",
+"aka": [
+"Brenda Bauman"
+]
 },
 {
 "name": "Kristin Eggerling",
@@ -370,15 +374,15 @@
 "name": "Frances Fyten",
 "org": "Explore Minnesota",
 "town": "",
-"region": "minneapolis_st_paul_metro",
-"place": "Twin Cities"
+"region": "Statewide",
+"place": ""
 },
 {
 "name": "Karina Hill",
 "org": "Explore Minnesota",
 "town": "",
-"region": "minneapolis_st_paul_metro",
-"place": "Twin Cities"
+"region": "Statewide",
+"place": ""
 },
 {
 "name": "Cory Hepola",
@@ -391,10 +395,11 @@
 "name": "Mike Nicholas",
 "org": "Mid-Minnesota Development Commission",
 "town": "Willmar",
-"region": "central_lakes"
+"region": "central_lakes",
+"hide": true
 },
 {
-"name": "Lacey Squire",
+"name": "Lacey Squier",
 "org": "Hello Neighbor! (Ely)",
 "town": "Ely",
 "region": "north_lakes"
@@ -427,11 +432,11 @@
 },
 {
 "name": "Karen Tolkkinen",
-"org": "Minnesota Star Tribune",
+"org": "Minnesota Star Tribune, Greater Minnesota columnist",
 "town": "",
 "region": "Press",
 "place": "",
-"org_src": "Star Tribune"
+"org_src": "Star Tribune Greater Minnesota columnist, Otter Tail County"
 },
 {
 "name": "Sheri Wegner",
@@ -441,10 +446,16 @@
 },
 {
 "name": "Hope Williams",
-"org": "",
-"town": "",
+"org": "City of Detroit Lakes Economic Development",
+"town": "Detroit Lakes",
 "region": "central_lakes",
-"place": ""
+"org_src": "City of Detroit Lakes Economic Development Director"
+},
+{
+"name": "Mandy Huston",
+"org": "City of Preston",
+"town": "Preston",
+"region": "bluff_country"
 },
 {
 "name": "Brian Arola",
