@@ -82,7 +82,7 @@ applySkin();
 })();
 
 /* schedule: second Tuesday of each month */
-const secondTue = (y, m) => { const d = new Date(y, m, 1); return new Date(y, m, 1 + ((2 - d.getDay() + 7) % 7) + 7, 23, 59); };   // the meeting stays "next" all day
+const secondTue = (y, m) => { const d = new Date(y, m, 1); return new Date(y, m, 1 + ((2 - d.getDay() + 7) % 7) + 7, 12, 30); };   // the meeting stays "next" until it ends at 12:30 pm; then its updates live only on its meeting page
 const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 const UPCOMING = (() => { const now = new Date(); let y = now.getFullYear(), m = now.getMonth(); const out = [];
   while (out.length < 6) { const d = secondTue(y, m); if (d >= now) out.push(d); m++; if (m > 11) { m = 0; y++; } } return out; })();
