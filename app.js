@@ -195,7 +195,7 @@ function showMeeting(date){
   const older = MEET[i + 1], newer = MEET[i - 1];
   const li = arr => arr && arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   const link = (u, t) => { u = safeUrl(u); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t || u)}</a>` : esc(t); };
-  const up = m.date >= today();
+  const up = m.date > today() || (m.date === today() && UPCOMING.some(d => iso(d) === m.date));   // over once it ends at 12:30 pm
   let h = `<div class="mnav">${older ? `<a class="btn ghost small" href="#meetings/${esc(older.date)}">← Earlier: ${esc(shortDate(older.date))}</a>` : '<span></span>'}${newer ? `<a class="btn ghost small" href="#meetings/${esc(newer.date)}">Later: ${esc(shortDate(newer.date))} →</a>` : ''}</div>
     <h2>${esc(fmtDate(m.date))}</h2><p class="lede" style="margin-bottom:6px"><b>${esc(m.status === 'cancelled' ? 'No meeting' : m.title || '')}</b>${up ? ' · 11:00 am – 12:30 pm Central · <a href="https://z.umn.edu/monthlyruralresidentrecruitment" target="_blank" rel="noopener">Zoom</a>' : ''}</p>`;
   if (m.summary) h += `<p>${esc(m.summary)}</p>`;
