@@ -533,6 +533,7 @@
 "org": "Nebraska partners",
 "town": "",
 "region": "Beyond Minnesota",
-"place": "Nebraska"
+"place": "Nebraska",
+"hide": true
 }
 ]
